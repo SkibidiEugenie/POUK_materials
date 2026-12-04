@@ -85,7 +85,7 @@ class StandBridge(Node):
         # >>> состояние суставов (издатель должен быть совместим и с robot_state_publisher,
         # >>> и с «регистровыми» читателями), командный топик (важна последняя уставка),
         # >>> режим стенда (опоздавший подписчик должен сразу узнать текущий режим).
-                qos_state = QoSProfile(
+        qos_state = QoSProfile(
             history=HistoryPolicy.KEEP_LAST,
             depth=10,
             reliability=ReliabilityPolicy.RELIABLE,

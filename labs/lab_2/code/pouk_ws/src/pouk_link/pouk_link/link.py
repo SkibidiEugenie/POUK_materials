@@ -86,9 +86,6 @@ class CommandTracker(object):
     def on_ack(self, ack, now):
         """Обработать подтверждение. Возвращает CmdResult или None (чужое/запоздавшее)."""
         with self.lock:
-            # >>> STUDENT ЛР2-шаг5: найти ожидающую команду по ack.cmd_id и завершить её:
-            # >>> время оборота rtt = now − t_first (от ПЕРВОЙ отправки), счётчики
-            # >>> Подтверждение команды, которой нет в таблице, — счётчик ack_unexpected.
             pending = self.pending.pop(ack.cmd_id, None)
             if pending is None:
                 self.counters['ack_unexpected'] += 1
@@ -100,6 +97,7 @@ class CommandTracker(object):
                 self.counters['cmd_acked'] += 1
             else:
                 self.counters['cmd_rejected'] += 1
+            self.rtt.append(rtt)
 
             result = CmdResult(
                 cmd_id=ack.cmd_id,
@@ -110,20 +108,17 @@ class CommandTracker(object):
                 rtt=rtt,
             )
             self.results[ack.cmd_id] = result
-            self.rtt.append(rtt)
 
             if self.log is not None:
                 self.log.write(
-                    'ACK,%d,%d,%d,%d,%.6f\n'
-                    % (ack.cmd_id, ack.result, ack.reason,
-                       pending.attempts, rtt)
+                    '%d,%.6f,%.6f,%d,%d,%d\n'
+                    % (ack.cmd_id, pending.t_first, now,
+                       pending.attempts, ack.result, ack.reason)
                 )
 
             if pending.event is not None:
                 pending.event.set()
-
             return result
-            # <<< STUDENT
 
     def due_retries(self, now):
         """Кадры, которые пора повторить. Команды без попыток — в потерянные."""
@@ -146,11 +141,11 @@ class CommandTracker(object):
                     )
                     out.append(pending.frame)
 
-                    if self.log is not None:
-                        self.log.write(
-                            'RETRY,%d,%d\n'
-                            % (cmd_id, pending.attempts + 1)
-                        )
+                    # if self.log is not None:
+                    #     self.log.write(
+                    #         'RETRY,%d,%d\n'
+                    #         % (cmd_id, pending.attempts + 1)
+                    #     )
                     continue
 
                 del self.pending[cmd_id]
@@ -166,8 +161,8 @@ class CommandTracker(object):
                 )
                 self.results[cmd_id] = result
 
-                if self.log is not None:
-                    self.log.write('LOST,%d,%d\n' % (cmd_id, pending.attempts))
+                # if self.log is not None:
+                #     self.log.write('LOST,%d,%d\n' % (cmd_id, pending.attempts))
 
                 if pending.event is not None:
                     pending.event.set()
