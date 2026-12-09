@@ -40,12 +40,37 @@ class JointMap(object):
         """
         if len(names) != len(positions):
             raise JointMapError('в команде %d имён и %d положений' % (len(names), len(positions)))
-        # >>> STUDENT ЛР3-шаг2: выборка по именам. Для каждого имени найти номер привода
-        # >>> в self.index (неизвестное имя -> JointMapError), пересчитать угол с учётом знака
-        # >>> и смещения; отсутствующие суставы взять из current, а если current нет —
-        # >>> JointMapError со списком отсутствующих имён.
-        raise NotImplementedError('ЛР3, шаг 2: JointMap.to_stand')
-        # <<< STUDENT
+
+        n = len(self.names)
+        
+        # Инициализация целевого вектора стенда
+        if current is not None:
+            if len(current) != n:
+                raise JointMapError('длина вектора current (%d) не совпадает с количеством суставов (%d)' % (len(current), n))
+            stand_positions = list(current)
+        else:
+            stand_positions = [None] * n
+
+        # Словарь присланных команд для быстрого доступа по имени
+        cmd_dict = {name: pos for name, pos in zip(names, positions)}
+
+        # Проверка на неизвестные имена
+        for name in cmd_dict:
+            if name not in self.index:
+                raise JointMapError('неизвестный сустав в команде: %s' % name)
+
+        # Проверка на отсутствующие имена (если нет current)
+        if current is None:
+            missing_names = [name for name in self.names if name not in cmd_dict]
+            if missing_names:
+                raise JointMapError('в команде нет суставов: %s' % missing_names)
+
+        # Пересчет по формуле: q_стенд = sign * q_ROS + offset
+        for name, i in self.index.items():
+            if name in cmd_dict:
+                stand_positions[i] = self.signs[i] * cmd_dict[name] + self.offsets[i]
+
+        return stand_positions
 
     def to_ros(self, q):
         """Вектор стенда -> (имена, положения) для sensor_msgs/JointState."""

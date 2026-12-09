@@ -29,7 +29,36 @@ EVENTS = ('home', 'move_to', 'circle', 'stop', 'reset', 'reached', 'done', 'faul
 # >>> Ключ — (состояние, событие), значение — новое состояние. Пары, которых нет в таблице,
 # >>> означают «событие в этом состоянии недопустимо» (запрос отклоняется с объяснением).
 # >>> Переход по событию fault из любого состояния задан отдельно в next_state().
-TRANSITIONS = {}  # TODO: заполнить по диаграмме
+# >>> STUDENT ЛР3-шаг5: таблица переходов по вашей диаграмме состояний (рисуется ДО кода).
+# >>> Ключ — (состояние, событие), значение — новое состояние. Пары, которых нет в таблице,
+# >>> означают «событие в этом состоянии недопустимо» (запрос отклоняется с объяснением).
+# >>> Переход по событию fault из любого состояния задан отдельно в next_state().
+TRANSITIONS = {
+    # Из IDLE
+    (IDLE, 'home'): HOMING,
+    (IDLE, 'move_to'): MOVE_POINT,
+    (IDLE, 'circle'): CIRCLE,
+    
+    # Из HOMING
+    (HOMING, 'stop'): IDLE,
+    (HOMING, 'reached'): IDLE,
+    
+    # Из MOVE_POINT
+    (MOVE_POINT, 'stop'): IDLE,
+    (MOVE_POINT, 'reached'): IDLE,
+    (MOVE_POINT, 'move_to'): MOVE_POINT, # Переход в то же состояние для новой точки
+    (MOVE_POINT, 'home'): HOMING,        # Можно прервать движение и поехать домой
+    (MOVE_POINT, 'circle'): CIRCLE,      # Можно прервать движение и поехать по кругу
+    
+    # Из CIRCLE
+    (CIRCLE, 'stop'): IDLE,
+    (CIRCLE, 'done'): IDLE,
+    (CIRCLE, 'home'): HOMING,
+    (CIRCLE, 'move_to'): MOVE_POINT,
+    
+    # Из FAULT (только сброс)
+    (FAULT, 'reset'): IDLE,
+}
 # <<< STUDENT
 
 
