@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 TIME_STEP = 32
-NEED_EPS = 0.01
+NEED_EPS = 0.02
 
 robot = Supervisor()
 robot_node = robot.getSelf()
@@ -13,9 +13,6 @@ timestep = int(robot.getBasicTimeStep())
 if robot_node is None:
     print("ОШИБКА: Включите supervisor TRUE!")
     sys.exit(1)
-
-translation_field = robot_node.getField("translation")
-rotation_field = robot_node.getField("rotation")
 
 def step():
     if robot.step(TIME_STEP) == -1:
@@ -36,20 +33,16 @@ def matmul(A, B):
     return [[sum(A[i][k] * B[k][j] for k in range(4)) for j in range(4)]
             for i in range(4)]
 
-
 def trans(x, y, z):
     return [[1, 0, 0, x], [0, 1, 0, y], [0, 0, 1, z], [0, 0, 0, 1]]
-
 
 def rot_z(a):
     c, s = math.cos(a), math.sin(a)
     return [[c, -s, 0, 0], [s, c, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
 
-
 def rot_y(a):
     c, s = math.cos(a), math.sin(a)
     return [[c, 0, s, 0], [0, 1, 0, 0], [-s, 0, c, 0], [0, 0, 0, 1]]
-
 
 def fk(q):
     q1, q2, q3, q4, q5 = q
@@ -66,25 +59,53 @@ def fk(q):
         M = matmul(M, N)
     return M
 
-
 def wrap(a): return (a + np.pi) % (2 * np.pi) - np.pi
 
-def ik(x, y, z, pitch=np.pi, roll=0.0):
-    
+def fk_pose(q):
+    M = np.array(fk(q))
+    return M[:3, 3], M[:3, 2]          # позиция и ось z инструмента
+
+def ik_num(x, y, z, pitch=np.pi, roll=0.0, q0=None,
+           w_ori=0.3, tol_pos=1e-4, tol_ori=1e-3, max_iter=100, lam=1e-2):
+    lo = np.array([LIM[i][0] for i in range(1, 6)])
+    hi = np.array([LIM[i][1] for i in range(1, 6)])
+
+    # желаемое направление оси инструмента (то же определение pitch, что в аналитике)
+    phi = np.arctan2(y, x)
+    d = np.array([np.sin(pitch) * np.cos(phi),
+                  np.sin(pitch) * np.sin(phi),
+                  np.cos(pitch)])
+    target = np.array([x, y, z])
+
+    def resid(q):
+        p, a = fk_pose(q)
+        return np.concatenate([p - target, w_ori * (a - d), [w_ori * (q[4] - roll)]])
+
+    seeds = []
+    if q0 is not None:
+        seeds.append(np.clip(np.array(q0, float), lo, hi))
+    seeds.append(np.array([phi, 0.5, -1.0, -0.5, roll]))   # запасные старты
+    seeds.append(np.array([phi, 0.0, -0.5, -1.0, roll]))
+
     sols = []
-    for s in (1, -1):                       # "вперёд" / "через спину"
-        q1 = np.arctan2(y, x) if s == 1 else wrap(np.arctan2(y, x) + np.pi)
-        r, c = s * np.hypot(x, y), s * pitch
-        wz = z - Z1 - L4 * np.cos(c)        # запястье в плоскости (вертикаль, радиус)
-        wr = r - X1 - L4 * np.sin(c)
-        cos_t = (wz**2 + wr**2 - L2**2 - L3**2) / (2 * L2 * L3)
-        if abs(cos_t) > 1: continue         # вне рабочей зоны
-        for sign in (1, -1):                # локоть вверх/вниз
-            t2 = sign * np.arccos(cos_t)
-            a = np.arctan2(wr, wz) - np.arctan2(L3 * np.sin(t2), L2 + L3 * np.cos(t2))
-            t3 = c - a - t2
-            q = np.array([q1, -a, -t2, -t3, roll])   # минусы из-за оси -y
-            if all(LIM[i + 1][0] <= q[i] <= LIM[i + 1][1] for i in range(5)):
+    for q in seeds:
+        q = np.clip(q, lo, hi)
+        for _ in range(max_iter):
+            r = resid(q)
+            J = np.zeros((len(r), 5))
+            for j in range(5):                      # конечные разности
+                dq = np.zeros(5); dq[j] = 1e-6
+                J[:, j] = (resid(q + dq) - r) / 1e-6
+            step_q = -np.linalg.solve(J.T @ J + lam * np.eye(5), J.T @ r)
+            step_q = np.clip(step_q, -0.3, 0.3)     # ограничение шага
+            q = np.clip(q + step_q, lo, hi)         # лимиты суставов
+            if np.linalg.norm(r) < 1e-7:
+                break
+        p, a = fk_pose(q)
+        if (np.linalg.norm(p - target) < tol_pos
+                and np.linalg.norm(a - d) < tol_ori
+                and abs(q[4] - roll) < tol_ori):
+            if not any(np.allclose(q, s, atol=1e-3) for s in sols):
                 sols.append(q)
     return sols
 
@@ -108,7 +129,7 @@ def init_joints():
 
 def set_pose(angs):
     for i in range(5):
-        joints[i].setPosition(angs[0][i])
+        joints[i].setPosition(angs[i])
  
 def gripperState(state): 
     if state == 0:
@@ -125,30 +146,54 @@ def result_eps(M, target):
     eps = eps ** 0.5
     return eps
 
-def createPoints(now, target):
-    
+def createPoints(now, target, count):
+    div = []
+    for i in range(3):
+            delta = (target[i] - now[i][3]) / count
+            div.append(delta)
+    res = []
+    res.append((now[0][3], now[1][3], now[2][3])) 
+    for i in range(1, count):            
+        res.append((now[0][3] + div[0]* i, now[1][3] + div[1]* i, now[2][3] + div[2]* i)) 
+    res.append(target)
     return res
 
-def manipulatorMove(target):
-    q = ik(*target, pitch=np.pi/2, roll=np.pi/2)
+def pick_closest(sols, current):
+    cur = np.array(current, float)
+    return min(sols, key=lambda q: np.linalg.norm(q - cur))
+
+def manipulatorMove(need):
     angles = [sensors[i].getValue() for i in range(5)]
     M = fk(angles)
-    set_pose(q)
-    while (result_eps(M, target) > NEED_EPS):
+    
+    points = createPoints(M, need, 7)
+    for target in points:
         angles = [sensors[i].getValue() for i in range(5)]
-        M = fk(angles)
-        step()
-    print("Done")
+        sols = ik_num(*target, pitch=np.pi/2, roll=np.pi/2, q0=angles)
+        if not sols:
+            continue
+        q = pick_closest(sols, angles)
+        if len(q) != 0:
+            set_pose(q)
+            while (result_eps(M, target) > NEED_EPS):
+                angles = [sensors[i].getValue() for i in range(5)]
+                M = fk(angles)
+                step()
     
 def transportationPose():
-    target = (-0.25, 0, 0.2)
+    target = (-0.25, -0.05, 0.4)
     manipulatorMove(target)
     
 def takePlate(target):
     manipulatorMove(target)
     gripperState(1)
     
-
+def placePlate(target):
+    manipulatorMove((target[0], target[1] + 0.1, target[2]))
+    manipulatorMove(target)
+    gripperState(0)
+    
+    
 def main():
     if not init_joints():
         return
@@ -157,11 +202,12 @@ def main():
     start = translation_field.getSFVec3f()
     
     gripperState(0)
-    takePlate((0, 0.3, 0.4))
-    manipulatorMove((-0.25, 0, 0.4))
+    takePlate((0, -0.3, 0.4))
     transportationPose()
+    placePlate((0, -0.3, 0.4))
 
     while True:
         step()
 
 main()
+
