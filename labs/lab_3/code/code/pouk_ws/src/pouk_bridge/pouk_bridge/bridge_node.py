@@ -300,20 +300,24 @@ class StandBridge(Node):
             self._set_target(s.q, self.command_vmax)
 
     def _finish(self, goal_handle, code, message, s=None, hold=True, cancel=False):
-        result = FollowJointTrajectory.Result()
-        result.error_code = code
-        result.error_string = message
-        if code == E.SUCCESSFUL and not message:
-            goal_handle.succeed()
-        else:
-            # >>> STUDENT ЛР4А-шаг5: семантика нарушения контракта. При любом отказе — сначала
-            # >>> удержание измеренного положения (кроме вытеснения: новая цель продолжит
-            # >>> движение), затем статус цели: canceled() для отмены клиентом, abort() для остального.
-            goal_handle.abort()  # TODO: удержание и статус цели
-            # <<< STUDENT
-            self.get_logger().warn('траектория завершена с отказом %d: %s' % (code, message))
-        return result
-
+            result = FollowJointTrajectory.Result()
+            result.error_code = code
+            result.error_string = message
+            if code == E.SUCCESSFUL and not message:
+                goal_handle.succeed()
+            else:
+                # >>> STUDENT ЛР4А-шаг5: семантика нарушения контракта. При любом отказе — сначала
+                # >>> удержание измеренного положения (кроме вытеснения: новая цель продолжит
+                # >>> движение), затем статус цели: canceled() для отмены клиентом, abort() для остального.
+                if hold:
+                    self._hold_here(s if s is not None else self._fresh_sample())
+                if cancel:
+                    goal_handle.canceled()
+                else:
+                    goal_handle.abort()
+                # <<< STUDENT
+                self.get_logger().warn('траектория завершена с отказом %d: %s' % (code, message))
+            return result
     def _run_goal(self, gh):
         goal = gh.request
         traj = goal.trajectory

@@ -140,7 +140,7 @@ class TrajectoryExecutor(object):
             violated_joint = self.goal.exceeded(goal_err)
             
             if violated_joint is None:
-                return Step(DONE, SUCCESSFUL, 'цель достигнута', q_ref, v_ref, err)
+                return Step(DONE, SUCCESSFUL, '', q_ref, v_ref, err)
             
             # 3) Проверка таймаута
             if t > self.traj.duration + self.goal_time:

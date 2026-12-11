@@ -1,0 +1,18 @@
+# Профиль развёртывания: целевой мобильный манипулятор MMR RoboCup@Work (ЛР4, часть Б).
+# Все отличия от стенда собраны в этом файле; launch-описания уровней стенда не копируются.
+stand_bridge:
+  ros__parameters:
+    port: /dev/ttyUSB0           # уточнить по паспорту робота (NanoPi -> контроллер руки)
+    baud: 115200
+    auto_run: false              # строго false: переход в RUN только после чек-листа
+    stream_hz: 50.0
+    joint_states_rate: 50.0
+    exec_rate: 100.0
+    command_vmax: 0.4            # ограничение скорости для первого пуска (из паспорта)
+    trajectory_vmax: 0.5         # консервативный предел для MoveIt на руке робота
+    path_tolerance: 0.15
+    goal_tolerance: 0.05
+    goal_time_tolerance: 1.5
+    start_tolerance: 0.08
+    telemetry_stale_s: 0.25
+    max_stamp_age: 0.5
