@@ -1,0 +1,231 @@
+op synth
+event appr_done U
+event arm_fault U
+event at_pick U
+event at_unload U
+event c_arm_approach C
+event c_arm_carry C
+event c_arm_to_place C
+event c_arm_to_pre C
+event c_close C
+event c_go_pick C
+event c_go_unload C
+event c_open C
+event c_stop C
+event cam_lost U
+event cam_restored U
+event carry_done U
+event collision U
+event deadline U
+event dropped_on_release U
+event estop_lost U
+event estop_restored U
+event grasp_miss U
+event grasp_ok U
+event item_fell U
+event item_lost U
+event mission_done C
+event mission_failed C
+event obstacle_appears U
+event obstacle_cleared U
+event opened U
+event place_done U
+event placed U
+event placed_bad U
+event pre_done U
+event regrasp_ok U
+event start U
+event us_blind U
+event us_lost U
+event us_restored U
+aut M PLANT
+alpha deadline mission_done mission_failed start
+state s0 init
+state s1
+state s2
+state s3 marked
+state s4 marked
+tr s0 start s1
+tr s1 deadline s2
+tr s1 mission_done s3
+tr s1 mission_failed s4
+tr s2 mission_failed s4
+end
+aut C PLANT
+alpha estop_lost estop_restored
+state s0 init marked
+state s1 marked
+tr s0 estop_lost s1
+tr s1 estop_restored s0
+end
+aut P PLANT
+alpha at_pick at_unload c_arm_approach c_arm_to_place c_arm_to_pre c_go_pick c_go_unload c_stop collision estop_lost grasp_ok placed placed_bad regrasp_ok
+state s0 init marked
+state s1
+state s2 marked
+state s3 marked
+state s4
+state s5 marked
+state s6 marked
+tr s0 c_go_pick s1
+tr s2 c_go_pick s1
+tr s1 at_pick s3
+tr s1 c_stop s2
+tr s1 estop_lost s2
+tr s3 c_go_unload s4
+tr s5 c_go_unload s4
+tr s4 at_unload s6
+tr s4 c_stop s5
+tr s4 estop_lost s5
+tr s1 collision s2
+tr s4 collision s5
+tr s0 estop_lost s0
+tr s2 estop_lost s2
+tr s3 estop_lost s3
+tr s5 estop_lost s5
+tr s6 estop_lost s6
+tr s3 c_arm_to_pre s3
+tr s3 c_arm_approach s3
+tr s6 c_arm_to_place s6
+tr s3 grasp_ok s3
+tr s6 placed s6
+tr s6 placed_bad s6
+tr s6 regrasp_ok s6
+end
+aut A PLANT
+alpha appr_done arm_fault c_arm_approach c_arm_carry c_arm_to_place c_arm_to_pre carry_done dropped_on_release estop_lost grasp_ok place_done placed placed_bad pre_done regrasp_ok
+state s0 init marked
+state s1
+state s2
+state s3
+state s4
+state s5
+state s6
+state s7
+state s8
+state s9
+tr s0 c_arm_to_pre s1
+tr s1 pre_done s2
+tr s2 c_arm_approach s3
+tr s3 appr_done s4
+tr s2 c_arm_carry s5
+tr s4 c_arm_carry s5
+tr s7 c_arm_carry s5
+tr s8 c_arm_carry s5
+tr s9 c_arm_carry s5
+tr s4 c_arm_to_pre s1
+tr s5 carry_done s0
+tr s0 c_arm_to_place s6
+tr s6 place_done s7
+tr s1 estop_lost s8
+tr s1 arm_fault s9
+tr s3 estop_lost s8
+tr s3 arm_fault s9
+tr s5 estop_lost s8
+tr s5 arm_fault s9
+tr s6 estop_lost s8
+tr s6 arm_fault s9
+tr s0 estop_lost s0
+tr s2 estop_lost s2
+tr s4 estop_lost s4
+tr s7 estop_lost s7
+tr s8 estop_lost s8
+tr s9 estop_lost s9
+tr s4 grasp_ok s4
+tr s7 placed s7
+tr s7 placed_bad s7
+tr s7 regrasp_ok s7
+tr s0 dropped_on_release s0
+tr s1 dropped_on_release s1
+tr s2 dropped_on_release s2
+tr s3 dropped_on_release s3
+tr s4 dropped_on_release s4
+tr s5 dropped_on_release s5
+tr s6 dropped_on_release s6
+tr s8 dropped_on_release s8
+tr s9 dropped_on_release s9
+end
+aut G PLANT
+alpha c_close c_open dropped_on_release grasp_miss grasp_ok item_lost opened placed placed_bad regrasp_ok
+state s0 init marked
+state s1
+state s2 marked
+state s3
+state s4
+state s5
+tr s0 c_close s1
+tr s1 grasp_ok s2
+tr s1 regrasp_ok s2
+tr s1 grasp_miss s3
+tr s2 c_open s5
+tr s3 c_open s4
+tr s4 opened s0
+tr s5 placed s0
+tr s5 placed_bad s0
+tr s5 dropped_on_release s0
+tr s2 item_lost s3
+end
+aut V PLANT
+alpha cam_lost cam_restored collision obstacle_appears obstacle_cleared us_blind us_lost us_restored
+state s0 init marked
+state s1 marked
+state s2 marked
+state s3 marked
+state s4 marked
+state s5 marked
+state s6 marked
+state s7 marked
+tr s0 obstacle_appears s1
+tr s1 obstacle_cleared s0
+tr s0 us_lost s2
+tr s1 us_lost s2
+tr s2 us_restored s0
+tr s0 us_blind s3
+tr s1 us_blind s3
+tr s4 obstacle_appears s5
+tr s5 obstacle_cleared s4
+tr s4 us_lost s6
+tr s5 us_lost s6
+tr s6 us_restored s4
+tr s4 us_blind s7
+tr s5 us_blind s7
+tr s0 cam_lost s4
+tr s4 cam_restored s0
+tr s1 cam_lost s5
+tr s5 cam_restored s1
+tr s2 cam_lost s6
+tr s6 cam_restored s2
+tr s3 cam_lost s7
+tr s7 cam_restored s3
+tr s3 collision s3
+tr s7 collision s7
+end
+aut I PLANT
+alpha dropped_on_release grasp_ok item_fell item_lost mission_done placed placed_bad regrasp_ok
+state s0 init marked
+state s1 marked
+state s2 marked
+state s3 marked
+state s4 marked
+tr s0 grasp_ok s1
+tr s1 placed s2
+tr s1 placed_bad s3
+tr s3 regrasp_ok s1
+tr s3 item_fell s4
+tr s1 dropped_on_release s4
+tr s1 item_lost s4
+tr s2 item_fell s4
+tr s2 mission_done s2
+end
+aut E5 SPEC
+alpha c_arm_approach c_arm_to_place c_arm_to_pre c_close c_go_pick c_go_unload deadline
+state s0 init marked
+state s1 marked
+tr s0 deadline s1
+tr s0 c_go_pick s0
+tr s0 c_arm_to_pre s0
+tr s0 c_arm_approach s0
+tr s0 c_close s0
+tr s0 c_arm_to_place s0
+tr s0 c_go_unload s0
+end

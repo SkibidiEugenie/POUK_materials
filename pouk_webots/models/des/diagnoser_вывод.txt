@@ -1,0 +1,42 @@
+Раздел 5: наблюдатель и диагностируемость us_blind под супервизором раздела 4
+Ненаблюдаемые события: collision, us_blind; отказ: us_blind
+
+--- исходная модель ---
+супервизор: 43448 состояний, 255716 переходов; удалено за синтез (управляемость, блокировка, недостижимость): (0, 0, 0)
+состояний с отказом (V=US_BLIND): 12284
+из них платформа не движется: 11210; в них разрешено c_go_pick/c_go_unload: 884
+переходов collision в супервизоре: 1074
+наблюдатель: 37292 состояний, 219134 переходов; максимальный размер подмножества 3
+  из них с неопределённостью (в подмножестве больше одного состояния): 25532
+диагностер: 37292 состояний, 219134 переходов; нормальных 10388, отказных (достоверно) 1372, неопределённых 25532
+  кратчайшая наблюдаемая трасса, по которой отказ определён достоверно (3 событий): start c_go_pick mission_failed
+  последнее наблюдаемое событие в достоверно отказных состояниях диагностера: mission_failed: 391, estop_lost: 387, estop_restored: 124, carry_done: 119, c_open: 93, c_arm_carry: 83, arm_fault: 81, opened: 51
+  оценка после start c_go_pick at_pick: 2 пар (состояние, метка): AT_PICK/Q0/CAM_OK/US_BLIND/отказ; AT_PICK/Q0/CAM_OK/US_CLEAR/норма
+  оценка после start c_go_pick obstacle_appears c_stop: 2 пар (состояние, метка): STOPPED_TO_PICK/Q0/CAM_OK/US_BLIND/отказ; STOPPED_TO_PICK/Q0/CAM_OK/US_OBSTACLE/норма
+  оценка после start c_go_pick mission_failed: 1 пар (состояние, метка): STOPPED_TO_PICK/Q0/CAM_OK/US_BLIND/отказ
+верификатор: состояний фазы отказа 27680; нетривиальных сильно связных компонент 6130
+  события внутри циклов: arm_fault, c_arm_carry, c_arm_to_place, c_arm_to_pre, c_close, c_go_pick, c_go_unload, c_open, c_stop, cam_lost, cam_restored, carry_done, estop_lost, estop_restored, grasp_miss, opened, place_done, placed_bad, pre_done, regrasp_ok
+  события циклов, не относящиеся к среде/ожиданию: arm_fault, c_arm_carry, c_arm_to_place, c_arm_to_pre, c_close, c_open, carry_done, grasp_miss, opened, place_done, placed_bad, pre_done, regrasp_ok
+  размер наибольшей компоненты: 88
+  кратчайшая трасса до цикла (1 событий): us_blind
+
+модель с самопроверкой: объект 26368 состояний, 234880 переходов
+--- с самопроверкой (E11) ---
+супервизор: 99180 состояний, 637214 переходов; удалено за синтез (управляемость, блокировка, недостижимость): (0, 0, 0)
+состояний с отказом (V=US_BLIND): 36852
+из них платформа не движется: 33630; в них разрешено c_go_pick/c_go_unload: 884
+  разбивка этих состояний по E11: CHK1: 884
+переходов collision в супервизоре: 3222
+наблюдатель: 88722 состояний, 611926 переходов; максимальный размер подмножества 3
+  из них с неопределённостью (в подмножестве больше одного состояния): 54516
+диагностер: 88722 состояний, 611926 переходов; нормальных 20776, отказных (достоверно) 16882, неопределённых 51064
+  кратчайшая наблюдаемая трасса, по которой отказ определён достоверно (1 событий): us_check_fail
+  последнее наблюдаемое событие в достоверно отказных состояниях диагностера: us_check_fail: 12828, estop_lost: 1299, mission_failed: 770, estop_restored: 353, carry_done: 343, c_arm_carry: 296, c_open: 267, arm_fault: 235
+  оценка после start us_check_ok c_go_pick at_pick: 2 пар (состояние, метка): AT_PICK/Q0/CAM_OK/US_BLIND/отказ; AT_PICK/Q0/CAM_OK/US_CLEAR/норма
+  оценка после start us_check_fail: 1 пар (состояние, метка): AT_START/Q0/CAM_OK/US_BLIND/отказ
+  оценка после start us_check_ok c_go_pick mission_failed: 1 пар (состояние, метка): STOPPED_TO_PICK/Q0/CAM_OK/US_BLIND/отказ
+верификатор: состояний фазы отказа 55360; нетривиальных сильно связных компонент 13060
+  события внутри циклов: arm_fault, c_arm_carry, c_arm_to_place, c_arm_to_pre, c_close, c_open, cam_lost, cam_restored, carry_done, estop_lost, estop_restored, grasp_miss, opened, place_done, placed_bad, pre_done, regrasp_ok
+  события циклов, не относящиеся к среде/ожиданию: arm_fault, c_arm_carry, c_arm_to_place, c_arm_to_pre, c_close, c_open, carry_done, grasp_miss, opened, place_done, placed_bad, pre_done, regrasp_ok
+  размер наибольшей компоненты: 88
+  кратчайшая трасса до цикла (1 событий): us_blind

@@ -1,0 +1,2658 @@
+op modular
+event appr_done U
+event arm_fault U
+event at_pick U
+event at_unload U
+event c_arm_approach C
+event c_arm_carry C
+event c_arm_to_place C
+event c_arm_to_pre C
+event c_close C
+event c_go_pick C
+event c_go_unload C
+event c_open C
+event c_stop C
+event cam_lost U
+event cam_restored U
+event carry_done U
+event collision U
+event deadline U
+event dropped_on_release U
+event estop_lost U
+event estop_restored U
+event grasp_miss U
+event grasp_ok U
+event item_fell U
+event item_lost U
+event mission_done C
+event mission_failed C
+event obstacle_appears U
+event obstacle_cleared U
+event opened U
+event place_done U
+event placed U
+event placed_bad U
+event pre_done U
+event regrasp_ok U
+event start U
+event us_blind U
+event us_lost U
+event us_restored U
+aut M PLANT
+alpha deadline mission_done mission_failed start
+state s0 init
+state s1
+state s2
+state s3 marked
+state s4 marked
+tr s0 start s1
+tr s1 deadline s2
+tr s1 mission_done s3
+tr s1 mission_failed s4
+tr s2 mission_failed s4
+end
+aut C PLANT
+alpha estop_lost estop_restored
+state s0 init marked
+state s1 marked
+tr s0 estop_lost s1
+tr s1 estop_restored s0
+end
+aut P PLANT
+alpha at_pick at_unload c_arm_approach c_arm_to_place c_arm_to_pre c_go_pick c_go_unload c_stop collision estop_lost grasp_ok placed placed_bad regrasp_ok
+state s0 init marked
+state s1
+state s2 marked
+state s3 marked
+state s4
+state s5 marked
+state s6 marked
+tr s0 c_go_pick s1
+tr s2 c_go_pick s1
+tr s1 at_pick s3
+tr s1 c_stop s2
+tr s1 estop_lost s2
+tr s3 c_go_unload s4
+tr s5 c_go_unload s4
+tr s4 at_unload s6
+tr s4 c_stop s5
+tr s4 estop_lost s5
+tr s1 collision s2
+tr s4 collision s5
+tr s0 estop_lost s0
+tr s2 estop_lost s2
+tr s3 estop_lost s3
+tr s5 estop_lost s5
+tr s6 estop_lost s6
+tr s3 c_arm_to_pre s3
+tr s3 c_arm_approach s3
+tr s6 c_arm_to_place s6
+tr s3 grasp_ok s3
+tr s6 placed s6
+tr s6 placed_bad s6
+tr s6 regrasp_ok s6
+end
+aut A PLANT
+alpha appr_done arm_fault c_arm_approach c_arm_carry c_arm_to_place c_arm_to_pre carry_done dropped_on_release estop_lost grasp_ok place_done placed placed_bad pre_done regrasp_ok
+state s0 init marked
+state s1
+state s2
+state s3
+state s4
+state s5
+state s6
+state s7
+state s8
+state s9
+tr s0 c_arm_to_pre s1
+tr s1 pre_done s2
+tr s2 c_arm_approach s3
+tr s3 appr_done s4
+tr s2 c_arm_carry s5
+tr s4 c_arm_carry s5
+tr s7 c_arm_carry s5
+tr s8 c_arm_carry s5
+tr s9 c_arm_carry s5
+tr s4 c_arm_to_pre s1
+tr s5 carry_done s0
+tr s0 c_arm_to_place s6
+tr s6 place_done s7
+tr s1 estop_lost s8
+tr s1 arm_fault s9
+tr s3 estop_lost s8
+tr s3 arm_fault s9
+tr s5 estop_lost s8
+tr s5 arm_fault s9
+tr s6 estop_lost s8
+tr s6 arm_fault s9
+tr s0 estop_lost s0
+tr s2 estop_lost s2
+tr s4 estop_lost s4
+tr s7 estop_lost s7
+tr s8 estop_lost s8
+tr s9 estop_lost s9
+tr s4 grasp_ok s4
+tr s7 placed s7
+tr s7 placed_bad s7
+tr s7 regrasp_ok s7
+tr s0 dropped_on_release s0
+tr s1 dropped_on_release s1
+tr s2 dropped_on_release s2
+tr s3 dropped_on_release s3
+tr s4 dropped_on_release s4
+tr s5 dropped_on_release s5
+tr s6 dropped_on_release s6
+tr s8 dropped_on_release s8
+tr s9 dropped_on_release s9
+end
+aut G PLANT
+alpha c_close c_open dropped_on_release grasp_miss grasp_ok item_lost opened placed placed_bad regrasp_ok
+state s0 init marked
+state s1
+state s2 marked
+state s3
+state s4
+state s5
+tr s0 c_close s1
+tr s1 grasp_ok s2
+tr s1 regrasp_ok s2
+tr s1 grasp_miss s3
+tr s2 c_open s5
+tr s3 c_open s4
+tr s4 opened s0
+tr s5 placed s0
+tr s5 placed_bad s0
+tr s5 dropped_on_release s0
+tr s2 item_lost s3
+end
+aut V PLANT
+alpha cam_lost cam_restored collision obstacle_appears obstacle_cleared us_blind us_lost us_restored
+state s0 init marked
+state s1 marked
+state s2 marked
+state s3 marked
+state s4 marked
+state s5 marked
+state s6 marked
+state s7 marked
+tr s0 obstacle_appears s1
+tr s1 obstacle_cleared s0
+tr s0 us_lost s2
+tr s1 us_lost s2
+tr s2 us_restored s0
+tr s0 us_blind s3
+tr s1 us_blind s3
+tr s4 obstacle_appears s5
+tr s5 obstacle_cleared s4
+tr s4 us_lost s6
+tr s5 us_lost s6
+tr s6 us_restored s4
+tr s4 us_blind s7
+tr s5 us_blind s7
+tr s0 cam_lost s4
+tr s4 cam_restored s0
+tr s1 cam_lost s5
+tr s5 cam_restored s1
+tr s2 cam_lost s6
+tr s6 cam_restored s2
+tr s3 cam_lost s7
+tr s7 cam_restored s3
+tr s3 collision s3
+tr s7 collision s7
+end
+aut I PLANT
+alpha dropped_on_release grasp_ok item_fell item_lost mission_done placed placed_bad regrasp_ok
+state s0 init marked
+state s1 marked
+state s2 marked
+state s3 marked
+state s4 marked
+tr s0 grasp_ok s1
+tr s1 placed s2
+tr s1 placed_bad s3
+tr s3 regrasp_ok s1
+tr s3 item_fell s4
+tr s1 dropped_on_release s4
+tr s1 item_lost s4
+tr s2 item_fell s4
+tr s2 mission_done s2
+end
+aut E0 SPEC
+alpha c_arm_approach c_arm_to_place c_arm_to_pre c_close c_go_pick c_go_unload mission_done mission_failed start
+state s0 init marked
+state s1 marked
+state s2 marked
+tr s0 start s1
+tr s1 mission_done s2
+tr s1 mission_failed s2
+tr s1 c_go_pick s1
+tr s1 c_arm_to_pre s1
+tr s1 c_arm_approach s1
+tr s1 c_close s1
+tr s1 c_arm_to_place s1
+tr s1 c_go_unload s1
+end
+aut E1 SPEC
+alpha appr_done arm_fault at_pick at_unload c_arm_approach c_arm_carry c_arm_to_place c_arm_to_pre c_go_pick c_go_unload c_stop carry_done collision estop_lost place_done pre_done
+state s0 init marked
+state s1 marked
+state s2 marked
+tr s0 c_go_pick s1
+tr s0 c_go_unload s1
+tr s1 at_pick s0
+tr s1 at_unload s0
+tr s1 c_stop s0
+tr s1 collision s0
+tr s1 estop_lost s0
+tr s0 c_arm_to_pre s2
+tr s0 c_arm_approach s2
+tr s0 c_arm_carry s2
+tr s0 c_arm_to_place s2
+tr s2 pre_done s0
+tr s2 appr_done s0
+tr s2 carry_done s0
+tr s2 place_done s0
+tr s2 arm_fault s0
+tr s2 estop_lost s0
+tr s0 estop_lost s0
+end
+aut E2 SPEC
+alpha c_arm_carry c_open dropped_on_release grasp_ok item_lost place_done placed placed_bad regrasp_ok
+state s0 init marked
+state s1 marked
+state s2 marked
+state s3 marked
+tr s0 place_done s1
+tr s0 c_arm_carry s0
+tr s1 c_arm_carry s0
+tr s2 place_done s3
+tr s2 c_arm_carry s2
+tr s3 c_arm_carry s2
+tr s0 grasp_ok s2
+tr s1 regrasp_ok s3
+tr s0 c_open s0
+tr s1 c_open s1
+tr s3 c_open s3
+tr s3 placed s1
+tr s3 placed_bad s1
+tr s2 item_lost s0
+tr s2 dropped_on_release s0
+tr s3 item_lost s1
+tr s3 dropped_on_release s1
+end
+aut E4 SPEC
+alpha c_arm_approach c_arm_carry c_arm_to_place c_arm_to_pre c_close c_go_pick c_go_unload c_open estop_lost estop_restored
+state s0 init marked
+state s1 marked
+tr s0 estop_lost s1
+tr s1 estop_restored s0
+tr s0 c_go_pick s0
+tr s0 c_open s0
+tr s0 c_arm_to_pre s0
+tr s0 c_arm_carry s0
+tr s0 c_close s0
+tr s0 c_arm_approach s0
+tr s0 c_arm_to_place s0
+tr s0 c_go_unload s0
+end
+aut E5 SPEC
+alpha c_arm_approach c_arm_to_place c_arm_to_pre c_close c_go_pick c_go_unload deadline
+state s0 init marked
+state s1 marked
+tr s0 deadline s1
+tr s0 c_go_pick s0
+tr s0 c_arm_to_pre s0
+tr s0 c_arm_approach s0
+tr s0 c_close s0
+tr s0 c_arm_to_place s0
+tr s0 c_go_unload s0
+end
+aut E6 SPEC
+alpha c_arm_approach grasp_ok
+state s0 init marked
+state s1 marked
+state s2 marked
+state s3 marked
+tr s0 c_arm_approach s1
+tr s1 c_arm_approach s2
+tr s2 c_arm_approach s3
+tr s0 grasp_ok s0
+tr s1 grasp_ok s0
+tr s2 grasp_ok s0
+tr s3 grasp_ok s0
+end
+aut E7 SPEC
+alpha collision deadline dropped_on_release grasp_miss item_fell item_lost mission_failed
+state s0 init marked
+state s1 marked
+state s2 marked
+state s3 marked
+tr s0 grasp_miss s1
+tr s1 grasp_miss s2
+tr s2 grasp_miss s3
+tr s3 grasp_miss s3
+tr s3 mission_failed s3
+tr s0 deadline s3
+tr s0 collision s3
+tr s0 item_lost s3
+tr s0 item_fell s3
+tr s0 dropped_on_release s3
+tr s1 deadline s3
+tr s1 collision s3
+tr s1 item_lost s3
+tr s1 item_fell s3
+tr s1 dropped_on_release s3
+tr s2 deadline s3
+tr s2 collision s3
+tr s2 item_lost s3
+tr s2 item_fell s3
+tr s2 dropped_on_release s3
+tr s3 deadline s3
+tr s3 collision s3
+tr s3 item_lost s3
+tr s3 item_fell s3
+tr s3 dropped_on_release s3
+end
+aut E8 SPEC
+alpha appr_done c_arm_approach c_arm_carry c_arm_to_pre c_close dropped_on_release opened place_done placed placed_bad
+state s0 init marked
+state s1 marked
+state s2 marked
+state s3 marked
+tr s0 appr_done s2
+tr s0 place_done s2
+tr s0 c_arm_carry s0
+tr s2 c_arm_carry s0
+tr s1 appr_done s3
+tr s1 place_done s3
+tr s1 c_arm_carry s1
+tr s3 c_arm_carry s1
+tr s0 c_arm_approach s0
+tr s0 c_arm_to_pre s0
+tr s2 c_arm_to_pre s0
+tr s2 c_close s3
+tr s1 opened s0
+tr s1 placed s0
+tr s1 placed_bad s0
+tr s1 dropped_on_release s0
+tr s3 opened s2
+tr s3 placed s2
+tr s3 placed_bad s2
+tr s3 dropped_on_release s2
+end
+aut E9 SPEC
+alpha c_arm_approach c_arm_carry c_arm_to_place c_arm_to_pre c_close c_open dropped_on_release grasp_miss grasp_ok item_lost opened placed placed_bad regrasp_ok
+state s0 init marked
+state s1 marked
+tr s0 c_close s1
+tr s0 c_open s1
+tr s1 grasp_ok s0
+tr s1 regrasp_ok s0
+tr s1 grasp_miss s0
+tr s1 opened s0
+tr s1 placed s0
+tr s1 placed_bad s0
+tr s1 dropped_on_release s0
+tr s1 item_lost s1
+tr s0 item_lost s0
+tr s0 c_arm_to_pre s0
+tr s0 c_arm_approach s0
+tr s0 c_arm_carry s0
+tr s0 c_arm_to_place s0
+end
+aut E10 SPEC
+alpha c_arm_approach c_arm_to_place c_arm_to_pre c_close c_go_pick c_go_unload collision
+state s0 init marked
+state s1 marked
+tr s0 collision s1
+tr s1 collision s1
+tr s0 c_go_pick s0
+tr s0 c_go_unload s0
+tr s0 c_arm_to_pre s0
+tr s0 c_arm_approach s0
+tr s0 c_arm_to_place s0
+tr s0 c_close s0
+end
+aut E3 SPEC
+alpha appr_done arm_fault at_pick at_unload c_arm_approach c_arm_carry c_arm_to_place c_arm_to_pre c_close c_go_pick c_go_unload c_open c_stop carry_done collision dropped_on_release estop_lost grasp_miss grasp_ok item_fell item_lost mission_done opened place_done placed placed_bad pre_done regrasp_ok
+state s0 init marked
+state s1 marked
+state s2 marked
+state s3 marked
+state s4 marked
+state s5 marked
+state s6 marked
+state s7 marked
+state s8 marked
+state s9 marked
+state s10 marked
+state s11 marked
+state s12 marked
+state s13 marked
+state s14 marked
+state s15 marked
+state s16 marked
+state s17 marked
+state s18 marked
+state s19 marked
+state s20 marked
+state s21 marked
+state s22 marked
+state s23 marked
+state s24 marked
+state s25 marked
+state s26 marked
+state s27 marked
+state s28 marked
+state s29 marked
+state s30 marked
+state s31 marked
+state s32 marked
+state s33 marked
+state s34 marked
+state s35 marked
+state s36 marked
+state s37 marked
+state s38 marked
+state s39 marked
+state s40 marked
+state s41 marked
+state s42 marked
+state s43 marked
+state s44 marked
+state s45 marked
+state s46 marked
+state s47 marked
+state s48 marked
+state s49 marked
+state s50 marked
+state s51 marked
+state s52 marked
+state s53 marked
+state s54 marked
+state s55 marked
+state s56 marked
+state s57 marked
+state s58 marked
+state s59 marked
+state s60 marked
+state s61 marked
+state s62 marked
+state s63 marked
+state s64 marked
+state s65 marked
+state s66 marked
+state s67 marked
+state s68 marked
+state s69 marked
+state s70 marked
+state s71 marked
+state s72 marked
+state s73 marked
+state s74 marked
+state s75 marked
+state s76 marked
+state s77 marked
+state s78 marked
+state s79 marked
+state s80 marked
+state s81 marked
+state s82 marked
+state s83 marked
+state s84 marked
+state s85 marked
+state s86 marked
+state s87 marked
+state s88 marked
+state s89 marked
+state s90 marked
+state s91 marked
+state s92 marked
+state s93 marked
+state s94 marked
+state s95 marked
+state s96 marked
+state s97 marked
+state s98 marked
+state s99 marked
+state s100 marked
+state s101 marked
+state s102 marked
+state s103 marked
+state s104 marked
+state s105 marked
+state s106 marked
+state s107 marked
+state s108 marked
+state s109 marked
+state s110 marked
+state s111 marked
+state s112 marked
+state s113 marked
+state s114 marked
+state s115 marked
+state s116 marked
+state s117 marked
+state s118 marked
+state s119 marked
+state s120 marked
+state s121 marked
+state s122 marked
+state s123 marked
+state s124 marked
+state s125 marked
+state s126 marked
+state s127 marked
+state s128 marked
+state s129 marked
+state s130 marked
+state s131 marked
+state s132 marked
+state s133 marked
+state s134 marked
+state s135 marked
+state s136 marked
+state s137 marked
+state s138 marked
+state s139 marked
+state s140 marked
+state s141 marked
+state s142 marked
+state s143 marked
+state s144 marked
+state s145 marked
+state s146 marked
+state s147 marked
+state s148 marked
+state s149 marked
+state s150 marked
+state s151 marked
+state s152 marked
+state s153 marked
+state s154 marked
+state s155 marked
+state s156 marked
+state s157 marked
+state s158 marked
+state s159 marked
+state s160 marked
+state s161 marked
+state s162 marked
+state s163 marked
+state s164 marked
+state s165 marked
+state s166 marked
+state s167 marked
+state s168 marked
+state s169 marked
+state s170 marked
+state s171 marked
+state s172 marked
+state s173 marked
+state s174 marked
+state s175 marked
+state s176 marked
+state s177 marked
+state s178 marked
+state s179 marked
+state s180 marked
+state s181 marked
+state s182 marked
+state s183 marked
+state s184 marked
+state s185 marked
+state s186 marked
+state s187 marked
+state s188 marked
+state s189 marked
+state s190 marked
+state s191 marked
+state s192 marked
+state s193 marked
+state s194 marked
+state s195 marked
+state s196 marked
+state s197 marked
+state s198 marked
+state s199 marked
+state s200 marked
+state s201 marked
+state s202 marked
+state s203 marked
+state s204 marked
+state s205 marked
+state s206 marked
+state s207 marked
+state s208 marked
+state s209 marked
+state s210 marked
+state s211 marked
+state s212 marked
+state s213 marked
+state s214 marked
+state s215 marked
+state s216 marked
+state s217 marked
+state s218 marked
+state s219 marked
+state s220 marked
+state s221 marked
+state s222 marked
+state s223 marked
+state s224 marked
+state s225 marked
+state s226 marked
+state s227 marked
+state s228 marked
+state s229 marked
+state s230 marked
+state s231 marked
+state s232 marked
+state s233 marked
+state s234 marked
+state s235 marked
+state s236 marked
+state s237 marked
+state s238 marked
+state s239 marked
+state s240 marked
+state s241 marked
+state s242 marked
+state s243 marked
+state s244 marked
+state s245 marked
+state s246 marked
+state s247 marked
+state s248 marked
+state s249 marked
+state s250 marked
+state s251 marked
+state s252 marked
+state s253 marked
+state s254 marked
+state s255 marked
+state s256 marked
+state s257 marked
+state s258 marked
+state s259 marked
+state s260 marked
+state s261 marked
+state s262 marked
+state s263 marked
+state s264 marked
+state s265 marked
+state s266 marked
+state s267 marked
+state s268 marked
+state s269 marked
+state s270 marked
+state s271 marked
+state s272 marked
+state s273 marked
+state s274 marked
+state s275 marked
+state s276 marked
+state s277 marked
+state s278 marked
+state s279 marked
+state s280 marked
+state s281 marked
+state s282 marked
+state s283 marked
+state s284 marked
+state s285 marked
+state s286 marked
+state s287 marked
+state s288 marked
+state s289 marked
+state s290 marked
+state s291 marked
+state s292 marked
+state s293 marked
+state s294 marked
+state s295 marked
+state s296 marked
+state s297 marked
+state s298 marked
+state s299 marked
+state s300 marked
+state s301 marked
+state s302 marked
+state s303 marked
+state s304 marked
+state s305 marked
+state s306 marked
+state s307 marked
+state s308 marked
+state s309 marked
+state s310 marked
+state s311 marked
+state s312 marked
+state s313 marked
+state s314 marked
+state s315 marked
+state s316 marked
+state s317 marked
+state s318 marked
+state s319 marked
+state s320 marked
+state s321 marked
+state s322 marked
+state s323 marked
+state s324 marked
+state s325 marked
+state s326 marked
+state s327 marked
+state s328 marked
+state s329 marked
+state s330 marked
+state s331 marked
+state s332 marked
+state s333 marked
+state s334 marked
+state s335 marked
+state s336 marked
+state s337 marked
+state s338 marked
+state s339 marked
+state s340 marked
+state s341 marked
+state s342 marked
+state s343 marked
+state s344 marked
+state s345 marked
+state s346 marked
+state s347 marked
+state s348 marked
+state s349 marked
+state s350 marked
+state s351 marked
+state s352 marked
+state s353 marked
+state s354 marked
+state s355 marked
+state s356 marked
+state s357 marked
+state s358 marked
+state s359 marked
+state s360 marked
+state s361 marked
+state s362 marked
+state s363 marked
+state s364 marked
+state s365 marked
+state s366 marked
+state s367 marked
+state s368 marked
+state s369 marked
+state s370 marked
+state s371 marked
+state s372 marked
+state s373 marked
+state s374 marked
+state s375 marked
+state s376 marked
+state s377 marked
+state s378 marked
+state s379 marked
+state s380 marked
+state s381 marked
+state s382 marked
+state s383 marked
+state s384 marked
+state s385 marked
+state s386 marked
+state s387 marked
+state s388 marked
+state s389 marked
+state s390 marked
+state s391 marked
+state s392 marked
+state s393 marked
+state s394 marked
+state s395 marked
+state s396 marked
+state s397 marked
+state s398 marked
+state s399 marked
+tr s0 c_close s1
+tr s0 c_go_pick s2
+tr s0 estop_lost s0
+tr s1 c_go_pick s3
+tr s1 estop_lost s1
+tr s1 grasp_miss s4
+tr s2 at_pick s5
+tr s2 c_close s3
+tr s2 c_stop s6
+tr s2 collision s6
+tr s2 estop_lost s6
+tr s3 at_pick s7
+tr s3 c_stop s8
+tr s3 collision s8
+tr s3 estop_lost s8
+tr s3 grasp_miss s9
+tr s4 c_go_pick s9
+tr s4 c_open s10
+tr s4 estop_lost s4
+tr s5 c_arm_to_pre s11
+tr s5 c_close s7
+tr s5 c_go_unload s12
+tr s5 estop_lost s5
+tr s6 c_close s8
+tr s6 c_go_pick s2
+tr s6 estop_lost s6
+tr s7 c_arm_to_pre s13
+tr s7 c_go_unload s14
+tr s7 estop_lost s7
+tr s7 grasp_miss s15
+tr s8 c_go_pick s3
+tr s8 estop_lost s8
+tr s8 grasp_miss s16
+tr s9 at_pick s15
+tr s9 c_open s17
+tr s9 c_stop s16
+tr s9 collision s16
+tr s9 estop_lost s16
+tr s10 c_go_pick s17
+tr s10 estop_lost s10
+tr s10 opened s0
+tr s11 arm_fault s18
+tr s11 c_close s13
+tr s11 c_go_unload s19
+tr s11 estop_lost s20
+tr s11 pre_done s21
+tr s12 at_unload s22
+tr s12 c_close s14
+tr s12 c_stop s23
+tr s12 collision s23
+tr s12 estop_lost s23
+tr s13 arm_fault s24
+tr s13 c_go_unload s25
+tr s13 estop_lost s26
+tr s13 grasp_miss s27
+tr s13 pre_done s28
+tr s14 at_unload s29
+tr s14 c_stop s30
+tr s14 collision s30
+tr s14 estop_lost s30
+tr s14 grasp_miss s31
+tr s15 c_arm_to_pre s27
+tr s15 c_go_unload s31
+tr s15 c_open s32
+tr s15 estop_lost s15
+tr s16 c_go_pick s9
+tr s16 c_open s33
+tr s16 estop_lost s16
+tr s17 at_pick s32
+tr s17 c_stop s33
+tr s17 collision s33
+tr s17 estop_lost s33
+tr s17 opened s2
+tr s18 c_arm_carry s34
+tr s18 c_close s24
+tr s18 c_go_unload s35
+tr s18 estop_lost s18
+tr s19 arm_fault s35
+tr s19 at_unload s36
+tr s19 c_close s25
+tr s19 c_stop s37
+tr s19 collision s37
+tr s19 estop_lost s38
+tr s19 pre_done s39
+tr s20 c_arm_carry s34
+tr s20 c_close s26
+tr s20 c_go_unload s40
+tr s20 estop_lost s20
+tr s21 c_arm_approach s41
+tr s21 c_arm_carry s34
+tr s21 c_close s28
+tr s21 c_go_unload s39
+tr s21 estop_lost s21
+tr s22 c_arm_to_place s42
+tr s22 c_close s29
+tr s22 estop_lost s22
+tr s23 c_close s30
+tr s23 c_go_unload s12
+tr s23 estop_lost s23
+tr s24 c_arm_carry s43
+tr s24 c_go_unload s44
+tr s24 estop_lost s24
+tr s24 grasp_miss s45
+tr s25 arm_fault s44
+tr s25 at_unload s46
+tr s25 c_stop s47
+tr s25 collision s47
+tr s25 estop_lost s48
+tr s25 grasp_miss s49
+tr s25 pre_done s50
+tr s26 c_arm_carry s43
+tr s26 c_go_unload s51
+tr s26 estop_lost s26
+tr s26 grasp_miss s52
+tr s27 arm_fault s45
+tr s27 c_go_unload s49
+tr s27 c_open s53
+tr s27 estop_lost s52
+tr s27 pre_done s54
+tr s28 c_arm_approach s55
+tr s28 c_arm_carry s43
+tr s28 c_go_unload s50
+tr s28 estop_lost s28
+tr s28 grasp_miss s54
+tr s29 c_arm_to_place s56
+tr s29 estop_lost s29
+tr s29 grasp_miss s57
+tr s30 c_go_unload s14
+tr s30 estop_lost s30
+tr s30 grasp_miss s58
+tr s31 at_unload s57
+tr s31 c_open s59
+tr s31 c_stop s58
+tr s31 collision s58
+tr s31 estop_lost s58
+tr s32 c_arm_to_pre s53
+tr s32 c_go_unload s59
+tr s32 estop_lost s32
+tr s32 opened s5
+tr s33 c_go_pick s17
+tr s33 estop_lost s33
+tr s33 opened s6
+tr s34 arm_fault s18
+tr s34 c_close s43
+tr s34 c_go_unload s60
+tr s34 carry_done s5
+tr s34 estop_lost s20
+tr s35 at_unload s61
+tr s35 c_arm_carry s60
+tr s35 c_close s44
+tr s35 c_stop s62
+tr s35 collision s62
+tr s35 estop_lost s62
+tr s36 arm_fault s61
+tr s36 c_close s46
+tr s36 estop_lost s63
+tr s36 pre_done s64
+tr s37 arm_fault s62
+tr s37 c_close s47
+tr s37 c_go_unload s19
+tr s37 estop_lost s38
+tr s37 pre_done s65
+tr s38 c_arm_carry s66
+tr s38 c_close s48
+tr s38 c_go_unload s40
+tr s38 estop_lost s38
+tr s39 at_unload s64
+tr s39 c_arm_carry s60
+tr s39 c_close s50
+tr s39 c_stop s65
+tr s39 collision s65
+tr s39 estop_lost s65
+tr s40 at_unload s63
+tr s40 c_arm_carry s60
+tr s40 c_close s51
+tr s40 c_stop s38
+tr s40 collision s38
+tr s40 estop_lost s38
+tr s41 appr_done s67
+tr s41 arm_fault s18
+tr s41 c_close s55
+tr s41 c_go_unload s68
+tr s41 estop_lost s20
+tr s42 arm_fault s61
+tr s42 c_close s56
+tr s42 estop_lost s63
+tr s42 place_done s69
+tr s43 arm_fault s24
+tr s43 c_go_unload s70
+tr s43 carry_done s7
+tr s43 estop_lost s26
+tr s43 grasp_miss s71
+tr s44 at_unload s72
+tr s44 c_arm_carry s70
+tr s44 c_stop s73
+tr s44 collision s73
+tr s44 estop_lost s73
+tr s44 grasp_miss s74
+tr s45 c_arm_carry s71
+tr s45 c_go_unload s74
+tr s45 c_open s75
+tr s45 estop_lost s45
+tr s46 arm_fault s72
+tr s46 estop_lost s76
+tr s46 grasp_miss s77
+tr s46 pre_done s78
+tr s47 arm_fault s73
+tr s47 c_go_unload s25
+tr s47 estop_lost s48
+tr s47 grasp_miss s79
+tr s47 pre_done s80
+tr s48 c_arm_carry s81
+tr s48 c_go_unload s51
+tr s48 estop_lost s48
+tr s48 grasp_miss s82
+tr s49 arm_fault s74
+tr s49 at_unload s77
+tr s49 c_open s83
+tr s49 c_stop s79
+tr s49 collision s79
+tr s49 estop_lost s82
+tr s49 pre_done s84
+tr s50 at_unload s78
+tr s50 c_arm_carry s70
+tr s50 c_stop s80
+tr s50 collision s80
+tr s50 estop_lost s80
+tr s50 grasp_miss s84
+tr s51 at_unload s76
+tr s51 c_arm_carry s70
+tr s51 c_stop s48
+tr s51 collision s48
+tr s51 estop_lost s48
+tr s51 grasp_miss s85
+tr s52 c_arm_carry s71
+tr s52 c_go_unload s85
+tr s52 c_open s86
+tr s52 estop_lost s52
+tr s53 arm_fault s75
+tr s53 c_go_unload s83
+tr s53 estop_lost s86
+tr s53 opened s11
+tr s53 pre_done s87
+tr s54 c_arm_approach s88
+tr s54 c_arm_carry s71
+tr s54 c_go_unload s84
+tr s54 c_open s87
+tr s54 estop_lost s54
+tr s55 appr_done s89
+tr s55 arm_fault s24
+tr s55 c_go_unload s90
+tr s55 estop_lost s26
+tr s55 grasp_miss s88
+tr s56 arm_fault s72
+tr s56 estop_lost s76
+tr s56 grasp_miss s91
+tr s56 place_done s92
+tr s57 c_arm_to_place s91
+tr s57 c_open s93
+tr s57 estop_lost s57
+tr s58 c_go_unload s31
+tr s58 c_open s94
+tr s58 estop_lost s58
+tr s59 at_unload s93
+tr s59 c_stop s94
+tr s59 collision s94
+tr s59 estop_lost s94
+tr s59 opened s12
+tr s60 arm_fault s35
+tr s60 at_unload s95
+tr s60 c_close s70
+tr s60 c_stop s66
+tr s60 carry_done s12
+tr s60 collision s66
+tr s60 estop_lost s38
+tr s61 c_arm_carry s95
+tr s61 c_close s72
+tr s61 estop_lost s61
+tr s62 c_arm_carry s66
+tr s62 c_close s73
+tr s62 c_go_unload s35
+tr s62 estop_lost s62
+tr s63 c_arm_carry s95
+tr s63 c_close s76
+tr s63 estop_lost s63
+tr s64 c_arm_carry s95
+tr s64 c_close s78
+tr s64 estop_lost s64
+tr s65 c_arm_carry s66
+tr s65 c_close s80
+tr s65 c_go_unload s39
+tr s65 estop_lost s65
+tr s66 arm_fault s62
+tr s66 c_close s81
+tr s66 c_go_unload s60
+tr s66 carry_done s23
+tr s66 estop_lost s38
+tr s67 c_arm_carry s34
+tr s67 c_arm_to_pre s11
+tr s67 c_close s89
+tr s67 c_go_unload s96
+tr s67 estop_lost s67
+tr s68 appr_done s96
+tr s68 arm_fault s35
+tr s68 at_unload s97
+tr s68 c_close s90
+tr s68 c_stop s98
+tr s68 collision s98
+tr s68 estop_lost s38
+tr s69 c_arm_carry s95
+tr s69 c_close s92
+tr s69 estop_lost s69
+tr s70 arm_fault s44
+tr s70 at_unload s99
+tr s70 c_stop s81
+tr s70 carry_done s14
+tr s70 collision s81
+tr s70 estop_lost s48
+tr s70 grasp_miss s100
+tr s71 arm_fault s45
+tr s71 c_go_unload s100
+tr s71 c_open s101
+tr s71 carry_done s15
+tr s71 estop_lost s52
+tr s72 c_arm_carry s99
+tr s72 estop_lost s72
+tr s72 grasp_miss s102
+tr s73 c_arm_carry s81
+tr s73 c_go_unload s44
+tr s73 estop_lost s73
+tr s73 grasp_miss s103
+tr s74 at_unload s102
+tr s74 c_arm_carry s100
+tr s74 c_open s104
+tr s74 c_stop s103
+tr s74 collision s103
+tr s74 estop_lost s103
+tr s75 c_arm_carry s101
+tr s75 c_go_unload s104
+tr s75 estop_lost s75
+tr s75 opened s18
+tr s76 c_arm_carry s99
+tr s76 estop_lost s76
+tr s76 grasp_miss s105
+tr s77 arm_fault s102
+tr s77 c_open s106
+tr s77 estop_lost s105
+tr s77 pre_done s107
+tr s78 c_arm_carry s99
+tr s78 estop_lost s78
+tr s78 grasp_miss s107
+tr s79 arm_fault s103
+tr s79 c_go_unload s49
+tr s79 c_open s108
+tr s79 estop_lost s82
+tr s79 pre_done s109
+tr s80 c_arm_carry s81
+tr s80 c_go_unload s50
+tr s80 estop_lost s80
+tr s80 grasp_miss s109
+tr s81 arm_fault s73
+tr s81 c_go_unload s70
+tr s81 carry_done s30
+tr s81 estop_lost s48
+tr s81 grasp_miss s110
+tr s82 c_arm_carry s110
+tr s82 c_go_unload s85
+tr s82 c_open s111
+tr s82 estop_lost s82
+tr s83 arm_fault s104
+tr s83 at_unload s106
+tr s83 c_stop s108
+tr s83 collision s108
+tr s83 estop_lost s111
+tr s83 opened s19
+tr s83 pre_done s112
+tr s84 at_unload s107
+tr s84 c_arm_carry s100
+tr s84 c_open s112
+tr s84 c_stop s109
+tr s84 collision s109
+tr s84 estop_lost s109
+tr s85 at_unload s105
+tr s85 c_arm_carry s100
+tr s85 c_open s113
+tr s85 c_stop s82
+tr s85 collision s82
+tr s85 estop_lost s82
+tr s86 c_arm_carry s101
+tr s86 c_go_unload s113
+tr s86 estop_lost s86
+tr s86 opened s20
+tr s87 c_arm_approach s114
+tr s87 c_arm_carry s101
+tr s87 c_go_unload s112
+tr s87 estop_lost s87
+tr s87 opened s21
+tr s88 appr_done s115
+tr s88 arm_fault s45
+tr s88 c_go_unload s116
+tr s88 c_open s114
+tr s88 estop_lost s52
+tr s89 c_arm_carry s43
+tr s89 c_arm_to_pre s13
+tr s89 c_go_unload s117
+tr s89 estop_lost s89
+tr s89 grasp_miss s115
+tr s89 grasp_ok s118
+tr s90 appr_done s117
+tr s90 arm_fault s44
+tr s90 at_unload s119
+tr s90 c_stop s120
+tr s90 collision s120
+tr s90 estop_lost s48
+tr s90 grasp_miss s116
+tr s91 arm_fault s102
+tr s91 c_open s121
+tr s91 estop_lost s105
+tr s91 place_done s122
+tr s92 c_arm_carry s99
+tr s92 estop_lost s92
+tr s92 grasp_miss s122
+tr s93 c_arm_to_place s121
+tr s93 estop_lost s93
+tr s93 opened s22
+tr s94 c_go_unload s59
+tr s94 estop_lost s94
+tr s94 opened s23
+tr s95 arm_fault s61
+tr s95 c_close s99
+tr s95 carry_done s22
+tr s95 estop_lost s63
+tr s96 at_unload s123
+tr s96 c_arm_carry s60
+tr s96 c_close s117
+tr s96 c_stop s124
+tr s96 collision s124
+tr s96 estop_lost s124
+tr s97 appr_done s123
+tr s97 arm_fault s61
+tr s97 c_close s119
+tr s97 estop_lost s63
+tr s98 appr_done s124
+tr s98 arm_fault s62
+tr s98 c_close s120
+tr s98 c_go_unload s68
+tr s98 estop_lost s38
+tr s99 arm_fault s72
+tr s99 carry_done s29
+tr s99 estop_lost s76
+tr s99 grasp_miss s125
+tr s100 arm_fault s74
+tr s100 at_unload s125
+tr s100 c_open s126
+tr s100 c_stop s110
+tr s100 carry_done s31
+tr s100 collision s110
+tr s100 estop_lost s82
+tr s101 arm_fault s75
+tr s101 c_go_unload s126
+tr s101 carry_done s32
+tr s101 estop_lost s86
+tr s101 opened s34
+tr s102 c_arm_carry s125
+tr s102 c_open s127
+tr s102 estop_lost s102
+tr s103 c_arm_carry s110
+tr s103 c_go_unload s74
+tr s103 c_open s128
+tr s103 estop_lost s103
+tr s104 at_unload s127
+tr s104 c_arm_carry s126
+tr s104 c_stop s128
+tr s104 collision s128
+tr s104 estop_lost s128
+tr s104 opened s35
+tr s105 c_arm_carry s125
+tr s105 c_open s129
+tr s105 estop_lost s105
+tr s106 arm_fault s127
+tr s106 estop_lost s129
+tr s106 opened s36
+tr s106 pre_done s130
+tr s107 c_arm_carry s125
+tr s107 c_open s130
+tr s107 estop_lost s107
+tr s108 arm_fault s128
+tr s108 c_go_unload s83
+tr s108 estop_lost s111
+tr s108 opened s37
+tr s108 pre_done s131
+tr s109 c_arm_carry s110
+tr s109 c_go_unload s84
+tr s109 c_open s131
+tr s109 estop_lost s109
+tr s110 arm_fault s103
+tr s110 c_go_unload s100
+tr s110 c_open s132
+tr s110 carry_done s58
+tr s110 estop_lost s82
+tr s111 c_arm_carry s132
+tr s111 c_go_unload s113
+tr s111 estop_lost s111
+tr s111 opened s38
+tr s112 at_unload s130
+tr s112 c_arm_carry s126
+tr s112 c_stop s131
+tr s112 collision s131
+tr s112 estop_lost s131
+tr s112 opened s39
+tr s113 at_unload s129
+tr s113 c_arm_carry s126
+tr s113 c_stop s111
+tr s113 collision s111
+tr s113 estop_lost s111
+tr s113 opened s40
+tr s114 appr_done s133
+tr s114 arm_fault s75
+tr s114 c_go_unload s134
+tr s114 estop_lost s86
+tr s114 opened s41
+tr s115 c_arm_carry s71
+tr s115 c_arm_to_pre s27
+tr s115 c_go_unload s135
+tr s115 c_open s133
+tr s115 estop_lost s115
+tr s116 appr_done s135
+tr s116 arm_fault s74
+tr s116 at_unload s136
+tr s116 c_open s134
+tr s116 c_stop s137
+tr s116 collision s137
+tr s116 estop_lost s82
+tr s117 at_unload s138
+tr s117 c_arm_carry s70
+tr s117 c_stop s139
+tr s117 collision s139
+tr s117 estop_lost s139
+tr s117 grasp_miss s135
+tr s118 c_arm_carry s140
+tr s118 c_arm_to_pre s141
+tr s118 c_go_unload s142
+tr s118 c_open s143
+tr s118 estop_lost s118
+tr s118 item_lost s144
+tr s119 appr_done s138
+tr s119 arm_fault s72
+tr s119 estop_lost s76
+tr s119 grasp_miss s136
+tr s120 appr_done s139
+tr s120 arm_fault s73
+tr s120 c_go_unload s90
+tr s120 estop_lost s48
+tr s120 grasp_miss s137
+tr s121 arm_fault s127
+tr s121 estop_lost s129
+tr s121 opened s42
+tr s121 place_done s145
+tr s122 c_arm_carry s125
+tr s122 c_open s145
+tr s122 estop_lost s122
+tr s123 c_arm_carry s95
+tr s123 c_close s138
+tr s123 estop_lost s123
+tr s124 c_arm_carry s66
+tr s124 c_close s139
+tr s124 c_go_unload s96
+tr s124 estop_lost s124
+tr s125 arm_fault s102
+tr s125 c_open s146
+tr s125 carry_done s57
+tr s125 estop_lost s105
+tr s126 arm_fault s104
+tr s126 at_unload s146
+tr s126 c_stop s132
+tr s126 carry_done s59
+tr s126 collision s132
+tr s126 estop_lost s111
+tr s126 opened s60
+tr s127 c_arm_carry s146
+tr s127 estop_lost s127
+tr s127 opened s61
+tr s128 c_arm_carry s132
+tr s128 c_go_unload s104
+tr s128 estop_lost s128
+tr s128 opened s62
+tr s129 c_arm_carry s146
+tr s129 estop_lost s129
+tr s129 opened s63
+tr s130 c_arm_carry s146
+tr s130 estop_lost s130
+tr s130 opened s64
+tr s131 c_arm_carry s132
+tr s131 c_go_unload s112
+tr s131 estop_lost s131
+tr s131 opened s65
+tr s132 arm_fault s128
+tr s132 c_go_unload s126
+tr s132 carry_done s94
+tr s132 estop_lost s111
+tr s132 opened s66
+tr s133 c_arm_carry s101
+tr s133 c_arm_to_pre s53
+tr s133 c_go_unload s147
+tr s133 estop_lost s133
+tr s133 opened s67
+tr s134 appr_done s147
+tr s134 arm_fault s104
+tr s134 at_unload s148
+tr s134 c_stop s149
+tr s134 collision s149
+tr s134 estop_lost s111
+tr s134 opened s68
+tr s135 at_unload s150
+tr s135 c_arm_carry s100
+tr s135 c_open s147
+tr s135 c_stop s151
+tr s135 collision s151
+tr s135 estop_lost s151
+tr s136 appr_done s150
+tr s136 arm_fault s102
+tr s136 c_open s148
+tr s136 estop_lost s105
+tr s137 appr_done s151
+tr s137 arm_fault s103
+tr s137 c_go_unload s116
+tr s137 c_open s149
+tr s137 estop_lost s82
+tr s138 c_arm_carry s99
+tr s138 estop_lost s138
+tr s138 grasp_miss s150
+tr s139 c_arm_carry s81
+tr s139 c_go_unload s117
+tr s139 estop_lost s139
+tr s139 grasp_miss s151
+tr s140 arm_fault s152
+tr s140 c_go_unload s153
+tr s140 c_open s154
+tr s140 carry_done s155
+tr s140 estop_lost s156
+tr s140 item_lost s157
+tr s141 arm_fault s152
+tr s141 c_go_unload s158
+tr s141 c_open s159
+tr s141 estop_lost s156
+tr s141 item_lost s160
+tr s141 pre_done s161
+tr s142 at_unload s162
+tr s142 c_arm_carry s153
+tr s142 c_open s163
+tr s142 c_stop s164
+tr s142 collision s164
+tr s142 estop_lost s164
+tr s142 item_lost s165
+tr s143 c_arm_carry s154
+tr s143 c_arm_to_pre s159
+tr s143 c_go_unload s163
+tr s143 dropped_on_release s166
+tr s143 estop_lost s143
+tr s144 c_arm_carry s157
+tr s144 c_arm_to_pre s160
+tr s144 c_go_unload s165
+tr s144 c_open s167
+tr s144 estop_lost s144
+tr s145 c_arm_carry s146
+tr s145 estop_lost s145
+tr s145 opened s69
+tr s146 arm_fault s127
+tr s146 carry_done s93
+tr s146 estop_lost s129
+tr s146 opened s95
+tr s147 at_unload s168
+tr s147 c_arm_carry s126
+tr s147 c_stop s169
+tr s147 collision s169
+tr s147 estop_lost s169
+tr s147 opened s96
+tr s148 appr_done s168
+tr s148 arm_fault s127
+tr s148 estop_lost s129
+tr s148 opened s97
+tr s149 appr_done s169
+tr s149 arm_fault s128
+tr s149 c_go_unload s134
+tr s149 estop_lost s111
+tr s149 opened s98
+tr s150 c_arm_carry s125
+tr s150 c_open s168
+tr s150 estop_lost s150
+tr s151 c_arm_carry s110
+tr s151 c_go_unload s135
+tr s151 c_open s169
+tr s151 estop_lost s151
+tr s152 c_arm_carry s140
+tr s152 c_go_unload s170
+tr s152 c_open s171
+tr s152 estop_lost s152
+tr s152 item_lost s172
+tr s153 arm_fault s170
+tr s153 at_unload s173
+tr s153 c_open s174
+tr s153 c_stop s175
+tr s153 carry_done s176
+tr s153 collision s175
+tr s153 estop_lost s177
+tr s153 item_lost s178
+tr s154 arm_fault s171
+tr s154 c_go_unload s174
+tr s154 carry_done s179
+tr s154 dropped_on_release s180
+tr s154 estop_lost s181
+tr s155 c_arm_to_pre s141
+tr s155 c_go_unload s176
+tr s155 c_open s179
+tr s155 estop_lost s155
+tr s155 item_lost s182
+tr s156 c_arm_carry s140
+tr s156 c_go_unload s183
+tr s156 c_open s181
+tr s156 estop_lost s156
+tr s156 item_lost s184
+tr s157 arm_fault s172
+tr s157 c_go_unload s178
+tr s157 c_open s185
+tr s157 carry_done s182
+tr s157 estop_lost s184
+tr s158 arm_fault s170
+tr s158 at_unload s186
+tr s158 c_open s187
+tr s158 c_stop s188
+tr s158 collision s188
+tr s158 estop_lost s177
+tr s158 item_lost s189
+tr s158 pre_done s190
+tr s159 arm_fault s171
+tr s159 c_go_unload s187
+tr s159 dropped_on_release s191
+tr s159 estop_lost s181
+tr s159 pre_done s192
+tr s160 arm_fault s172
+tr s160 c_go_unload s189
+tr s160 c_open s193
+tr s160 estop_lost s184
+tr s160 pre_done s194
+tr s161 c_arm_approach s195
+tr s161 c_arm_carry s140
+tr s161 c_go_unload s190
+tr s161 c_open s192
+tr s161 estop_lost s161
+tr s161 item_lost s194
+tr s162 c_arm_carry s173
+tr s162 c_open s196
+tr s162 estop_lost s162
+tr s162 item_lost s197
+tr s163 at_unload s196
+tr s163 c_arm_carry s174
+tr s163 c_stop s198
+tr s163 collision s198
+tr s163 dropped_on_release s199
+tr s163 estop_lost s198
+tr s164 c_arm_carry s175
+tr s164 c_go_unload s142
+tr s164 c_open s198
+tr s164 estop_lost s164
+tr s164 item_lost s200
+tr s165 at_unload s197
+tr s165 c_arm_carry s178
+tr s165 c_open s201
+tr s165 c_stop s200
+tr s165 collision s200
+tr s165 estop_lost s200
+tr s166 c_arm_carry s180
+tr s166 c_arm_to_pre s191
+tr s166 c_close s202
+tr s166 c_go_unload s199
+tr s166 estop_lost s166
+tr s167 c_arm_carry s185
+tr s167 c_arm_to_pre s193
+tr s167 c_go_unload s201
+tr s167 estop_lost s167
+tr s167 opened s166
+tr s168 c_arm_carry s146
+tr s168 estop_lost s168
+tr s168 opened s123
+tr s169 c_arm_carry s132
+tr s169 c_go_unload s147
+tr s169 estop_lost s169
+tr s169 opened s124
+tr s170 at_unload s203
+tr s170 c_arm_carry s153
+tr s170 c_open s204
+tr s170 c_stop s205
+tr s170 collision s205
+tr s170 estop_lost s205
+tr s170 item_lost s206
+tr s171 c_arm_carry s154
+tr s171 c_go_unload s204
+tr s171 dropped_on_release s207
+tr s171 estop_lost s171
+tr s172 c_arm_carry s157
+tr s172 c_go_unload s206
+tr s172 c_open s208
+tr s172 estop_lost s172
+tr s173 arm_fault s203
+tr s173 c_open s209
+tr s173 carry_done s210
+tr s173 estop_lost s211
+tr s173 item_lost s212
+tr s174 arm_fault s204
+tr s174 at_unload s209
+tr s174 c_stop s213
+tr s174 carry_done s214
+tr s174 collision s213
+tr s174 dropped_on_release s215
+tr s174 estop_lost s216
+tr s175 arm_fault s205
+tr s175 c_go_unload s153
+tr s175 c_open s213
+tr s175 carry_done s217
+tr s175 estop_lost s177
+tr s175 item_lost s218
+tr s176 at_unload s210
+tr s176 c_open s214
+tr s176 c_stop s217
+tr s176 collision s217
+tr s176 estop_lost s217
+tr s176 item_lost s219
+tr s177 c_arm_carry s175
+tr s177 c_go_unload s183
+tr s177 c_open s216
+tr s177 estop_lost s177
+tr s177 item_lost s220
+tr s178 arm_fault s206
+tr s178 at_unload s212
+tr s178 c_open s221
+tr s178 c_stop s218
+tr s178 carry_done s219
+tr s178 collision s218
+tr s178 estop_lost s220
+tr s179 c_arm_to_pre s159
+tr s179 c_go_unload s214
+tr s179 dropped_on_release s222
+tr s179 estop_lost s179
+tr s180 arm_fault s207
+tr s180 c_close s223
+tr s180 c_go_unload s215
+tr s180 carry_done s222
+tr s180 estop_lost s224
+tr s181 c_arm_carry s154
+tr s181 c_go_unload s225
+tr s181 dropped_on_release s224
+tr s181 estop_lost s181
+tr s182 c_arm_to_pre s160
+tr s182 c_go_unload s219
+tr s182 c_open s226
+tr s182 estop_lost s182
+tr s183 at_unload s211
+tr s183 c_arm_carry s153
+tr s183 c_open s225
+tr s183 c_stop s177
+tr s183 collision s177
+tr s183 estop_lost s177
+tr s183 item_lost s227
+tr s184 c_arm_carry s157
+tr s184 c_go_unload s227
+tr s184 c_open s228
+tr s184 estop_lost s184
+tr s185 arm_fault s208
+tr s185 c_go_unload s221
+tr s185 carry_done s226
+tr s185 estop_lost s228
+tr s185 opened s180
+tr s186 arm_fault s203
+tr s186 c_open s229
+tr s186 estop_lost s211
+tr s186 item_lost s230
+tr s186 pre_done s231
+tr s187 arm_fault s204
+tr s187 at_unload s229
+tr s187 c_stop s232
+tr s187 collision s232
+tr s187 dropped_on_release s233
+tr s187 estop_lost s216
+tr s187 pre_done s234
+tr s188 arm_fault s205
+tr s188 c_go_unload s158
+tr s188 c_open s232
+tr s188 estop_lost s177
+tr s188 item_lost s235
+tr s188 pre_done s236
+tr s189 arm_fault s206
+tr s189 at_unload s230
+tr s189 c_open s237
+tr s189 c_stop s235
+tr s189 collision s235
+tr s189 estop_lost s220
+tr s189 pre_done s238
+tr s190 at_unload s231
+tr s190 c_arm_carry s153
+tr s190 c_open s234
+tr s190 c_stop s236
+tr s190 collision s236
+tr s190 estop_lost s236
+tr s190 item_lost s238
+tr s191 arm_fault s207
+tr s191 c_close s239
+tr s191 c_go_unload s233
+tr s191 estop_lost s224
+tr s191 pre_done s240
+tr s192 c_arm_approach s241
+tr s192 c_arm_carry s154
+tr s192 c_go_unload s234
+tr s192 dropped_on_release s240
+tr s192 estop_lost s192
+tr s193 arm_fault s208
+tr s193 c_go_unload s237
+tr s193 estop_lost s228
+tr s193 opened s191
+tr s193 pre_done s242
+tr s194 c_arm_approach s243
+tr s194 c_arm_carry s157
+tr s194 c_go_unload s238
+tr s194 c_open s242
+tr s194 estop_lost s194
+tr s195 appr_done s118
+tr s195 arm_fault s152
+tr s195 c_go_unload s244
+tr s195 c_open s241
+tr s195 estop_lost s156
+tr s195 item_lost s243
+tr s196 c_arm_carry s209
+tr s196 dropped_on_release s245
+tr s196 estop_lost s196
+tr s197 c_arm_carry s212
+tr s197 c_open s246
+tr s197 estop_lost s197
+tr s198 c_arm_carry s213
+tr s198 c_go_unload s163
+tr s198 dropped_on_release s247
+tr s198 estop_lost s198
+tr s199 at_unload s245
+tr s199 c_arm_carry s215
+tr s199 c_close s248
+tr s199 c_stop s247
+tr s199 collision s247
+tr s199 estop_lost s247
+tr s200 c_arm_carry s218
+tr s200 c_go_unload s165
+tr s200 c_open s249
+tr s200 estop_lost s200
+tr s201 at_unload s246
+tr s201 c_arm_carry s221
+tr s201 c_stop s249
+tr s201 collision s249
+tr s201 estop_lost s249
+tr s201 opened s199
+tr s202 c_arm_carry s223
+tr s202 c_arm_to_pre s239
+tr s202 c_go_unload s248
+tr s202 estop_lost s202
+tr s202 grasp_miss s144
+tr s203 c_arm_carry s173
+tr s203 c_open s250
+tr s203 estop_lost s203
+tr s203 item_lost s251
+tr s204 at_unload s250
+tr s204 c_arm_carry s174
+tr s204 c_stop s252
+tr s204 collision s252
+tr s204 dropped_on_release s253
+tr s204 estop_lost s252
+tr s205 c_arm_carry s175
+tr s205 c_go_unload s170
+tr s205 c_open s252
+tr s205 estop_lost s205
+tr s205 item_lost s254
+tr s206 at_unload s251
+tr s206 c_arm_carry s178
+tr s206 c_open s255
+tr s206 c_stop s254
+tr s206 collision s254
+tr s206 estop_lost s254
+tr s207 c_arm_carry s180
+tr s207 c_close s256
+tr s207 c_go_unload s253
+tr s207 estop_lost s207
+tr s208 c_arm_carry s185
+tr s208 c_go_unload s255
+tr s208 estop_lost s208
+tr s208 opened s207
+tr s209 arm_fault s250
+tr s209 carry_done s257
+tr s209 dropped_on_release s258
+tr s209 estop_lost s259
+tr s210 c_arm_to_place s260
+tr s210 c_open s257
+tr s210 estop_lost s210
+tr s210 item_lost s261
+tr s211 c_arm_carry s173
+tr s211 c_open s259
+tr s211 estop_lost s211
+tr s211 item_lost s262
+tr s212 arm_fault s251
+tr s212 c_open s263
+tr s212 carry_done s261
+tr s212 estop_lost s262
+tr s213 arm_fault s252
+tr s213 c_go_unload s174
+tr s213 carry_done s264
+tr s213 dropped_on_release s265
+tr s213 estop_lost s216
+tr s214 at_unload s257
+tr s214 c_stop s264
+tr s214 collision s264
+tr s214 dropped_on_release s266
+tr s214 estop_lost s264
+tr s215 arm_fault s253
+tr s215 at_unload s258
+tr s215 c_close s267
+tr s215 c_stop s265
+tr s215 carry_done s266
+tr s215 collision s265
+tr s215 estop_lost s268
+tr s216 c_arm_carry s213
+tr s216 c_go_unload s225
+tr s216 dropped_on_release s268
+tr s216 estop_lost s216
+tr s217 c_go_unload s176
+tr s217 c_open s264
+tr s217 estop_lost s217
+tr s217 item_lost s269
+tr s218 arm_fault s254
+tr s218 c_go_unload s178
+tr s218 c_open s270
+tr s218 carry_done s269
+tr s218 estop_lost s220
+tr s219 at_unload s261
+tr s219 c_open s271
+tr s219 c_stop s269
+tr s219 collision s269
+tr s219 estop_lost s269
+tr s220 c_arm_carry s218
+tr s220 c_go_unload s227
+tr s220 c_open s272
+tr s220 estop_lost s220
+tr s221 arm_fault s255
+tr s221 at_unload s263
+tr s221 c_stop s270
+tr s221 carry_done s271
+tr s221 collision s270
+tr s221 estop_lost s272
+tr s221 opened s215
+tr s222 c_arm_to_pre s191
+tr s222 c_close s273
+tr s222 c_go_unload s266
+tr s222 estop_lost s222
+tr s223 arm_fault s256
+tr s223 c_go_unload s267
+tr s223 carry_done s273
+tr s223 estop_lost s274
+tr s223 grasp_miss s157
+tr s224 c_arm_carry s180
+tr s224 c_close s274
+tr s224 c_go_unload s275
+tr s224 estop_lost s224
+tr s225 at_unload s259
+tr s225 c_arm_carry s174
+tr s225 c_stop s216
+tr s225 collision s216
+tr s225 dropped_on_release s275
+tr s225 estop_lost s216
+tr s226 c_arm_to_pre s193
+tr s226 c_go_unload s271
+tr s226 estop_lost s226
+tr s226 opened s222
+tr s227 at_unload s262
+tr s227 c_arm_carry s178
+tr s227 c_open s276
+tr s227 c_stop s220
+tr s227 collision s220
+tr s227 estop_lost s220
+tr s228 c_arm_carry s185
+tr s228 c_go_unload s276
+tr s228 estop_lost s228
+tr s228 opened s224
+tr s229 arm_fault s250
+tr s229 dropped_on_release s277
+tr s229 estop_lost s259
+tr s229 pre_done s278
+tr s230 arm_fault s251
+tr s230 c_open s279
+tr s230 estop_lost s262
+tr s230 pre_done s280
+tr s231 c_arm_carry s173
+tr s231 c_open s278
+tr s231 estop_lost s231
+tr s231 item_lost s280
+tr s232 arm_fault s252
+tr s232 c_go_unload s187
+tr s232 dropped_on_release s281
+tr s232 estop_lost s216
+tr s232 pre_done s282
+tr s233 arm_fault s253
+tr s233 at_unload s277
+tr s233 c_close s283
+tr s233 c_stop s281
+tr s233 collision s281
+tr s233 estop_lost s268
+tr s233 pre_done s284
+tr s234 at_unload s278
+tr s234 c_arm_carry s174
+tr s234 c_stop s282
+tr s234 collision s282
+tr s234 dropped_on_release s284
+tr s234 estop_lost s282
+tr s235 arm_fault s254
+tr s235 c_go_unload s189
+tr s235 c_open s285
+tr s235 estop_lost s220
+tr s235 pre_done s286
+tr s236 c_arm_carry s175
+tr s236 c_go_unload s190
+tr s236 c_open s282
+tr s236 estop_lost s236
+tr s236 item_lost s286
+tr s237 arm_fault s255
+tr s237 at_unload s279
+tr s237 c_stop s285
+tr s237 collision s285
+tr s237 estop_lost s272
+tr s237 opened s233
+tr s237 pre_done s287
+tr s238 at_unload s280
+tr s238 c_arm_carry s178
+tr s238 c_open s287
+tr s238 c_stop s286
+tr s238 collision s286
+tr s238 estop_lost s286
+tr s239 arm_fault s256
+tr s239 c_go_unload s283
+tr s239 estop_lost s274
+tr s239 grasp_miss s160
+tr s239 pre_done s288
+tr s240 c_arm_approach s289
+tr s240 c_arm_carry s180
+tr s240 c_close s288
+tr s240 c_go_unload s284
+tr s240 estop_lost s240
+tr s241 appr_done s143
+tr s241 arm_fault s171
+tr s241 c_go_unload s290
+tr s241 dropped_on_release s289
+tr s241 estop_lost s181
+tr s242 c_arm_approach s291
+tr s242 c_arm_carry s185
+tr s242 c_go_unload s287
+tr s242 estop_lost s242
+tr s242 opened s240
+tr s243 appr_done s144
+tr s243 arm_fault s172
+tr s243 c_go_unload s292
+tr s243 c_open s291
+tr s243 estop_lost s184
+tr s244 appr_done s142
+tr s244 arm_fault s170
+tr s244 at_unload s293
+tr s244 c_open s290
+tr s244 c_stop s294
+tr s244 collision s294
+tr s244 estop_lost s177
+tr s244 item_lost s292
+tr s245 c_arm_carry s258
+tr s245 c_close s295
+tr s245 estop_lost s245
+tr s246 c_arm_carry s263
+tr s246 estop_lost s246
+tr s246 opened s245
+tr s247 c_arm_carry s265
+tr s247 c_close s296
+tr s247 c_go_unload s199
+tr s247 estop_lost s247
+tr s248 at_unload s295
+tr s248 c_arm_carry s267
+tr s248 c_stop s296
+tr s248 collision s296
+tr s248 estop_lost s296
+tr s248 grasp_miss s165
+tr s249 c_arm_carry s270
+tr s249 c_go_unload s201
+tr s249 estop_lost s249
+tr s249 opened s247
+tr s250 c_arm_carry s209
+tr s250 dropped_on_release s297
+tr s250 estop_lost s250
+tr s251 c_arm_carry s212
+tr s251 c_open s298
+tr s251 estop_lost s251
+tr s252 c_arm_carry s213
+tr s252 c_go_unload s204
+tr s252 dropped_on_release s299
+tr s252 estop_lost s252
+tr s253 at_unload s297
+tr s253 c_arm_carry s215
+tr s253 c_close s300
+tr s253 c_stop s299
+tr s253 collision s299
+tr s253 estop_lost s299
+tr s254 c_arm_carry s218
+tr s254 c_go_unload s206
+tr s254 c_open s301
+tr s254 estop_lost s254
+tr s255 at_unload s298
+tr s255 c_arm_carry s221
+tr s255 c_stop s301
+tr s255 collision s301
+tr s255 estop_lost s301
+tr s255 opened s253
+tr s256 c_arm_carry s223
+tr s256 c_go_unload s300
+tr s256 estop_lost s256
+tr s256 grasp_miss s172
+tr s257 c_arm_to_place s302
+tr s257 dropped_on_release s303
+tr s257 estop_lost s257
+tr s258 arm_fault s297
+tr s258 c_close s304
+tr s258 carry_done s303
+tr s258 estop_lost s305
+tr s259 c_arm_carry s209
+tr s259 dropped_on_release s305
+tr s259 estop_lost s259
+tr s260 arm_fault s203
+tr s260 c_open s302
+tr s260 estop_lost s211
+tr s260 item_lost s306
+tr s260 place_done s307
+tr s261 c_arm_to_place s306
+tr s261 c_open s308
+tr s261 estop_lost s261
+tr s262 c_arm_carry s212
+tr s262 c_open s309
+tr s262 estop_lost s262
+tr s263 arm_fault s298
+tr s263 carry_done s308
+tr s263 estop_lost s309
+tr s263 opened s258
+tr s264 c_go_unload s214
+tr s264 dropped_on_release s310
+tr s264 estop_lost s264
+tr s265 arm_fault s299
+tr s265 c_close s311
+tr s265 c_go_unload s215
+tr s265 carry_done s310
+tr s265 estop_lost s268
+tr s266 at_unload s303
+tr s266 c_close s312
+tr s266 c_stop s310
+tr s266 collision s310
+tr s266 estop_lost s310
+tr s267 arm_fault s300
+tr s267 at_unload s304
+tr s267 c_stop s311
+tr s267 carry_done s312
+tr s267 collision s311
+tr s267 estop_lost s313
+tr s267 grasp_miss s178
+tr s268 c_arm_carry s265
+tr s268 c_close s313
+tr s268 c_go_unload s275
+tr s268 estop_lost s268
+tr s269 c_go_unload s219
+tr s269 c_open s314
+tr s269 estop_lost s269
+tr s270 arm_fault s301
+tr s270 c_go_unload s221
+tr s270 carry_done s314
+tr s270 estop_lost s272
+tr s270 opened s265
+tr s271 at_unload s308
+tr s271 c_stop s314
+tr s271 collision s314
+tr s271 estop_lost s314
+tr s271 opened s266
+tr s272 c_arm_carry s270
+tr s272 c_go_unload s276
+tr s272 estop_lost s272
+tr s272 opened s268
+tr s273 c_arm_to_pre s239
+tr s273 c_go_unload s312
+tr s273 estop_lost s273
+tr s273 grasp_miss s182
+tr s274 c_arm_carry s223
+tr s274 c_go_unload s315
+tr s274 estop_lost s274
+tr s274 grasp_miss s184
+tr s275 at_unload s305
+tr s275 c_arm_carry s215
+tr s275 c_close s315
+tr s275 c_stop s268
+tr s275 collision s268
+tr s275 estop_lost s268
+tr s276 at_unload s309
+tr s276 c_arm_carry s221
+tr s276 c_stop s272
+tr s276 collision s272
+tr s276 estop_lost s272
+tr s276 opened s275
+tr s277 arm_fault s297
+tr s277 c_close s316
+tr s277 estop_lost s305
+tr s277 pre_done s317
+tr s278 c_arm_carry s209
+tr s278 dropped_on_release s317
+tr s278 estop_lost s278
+tr s279 arm_fault s298
+tr s279 estop_lost s309
+tr s279 opened s277
+tr s279 pre_done s318
+tr s280 c_arm_carry s212
+tr s280 c_open s318
+tr s280 estop_lost s280
+tr s281 arm_fault s299
+tr s281 c_close s319
+tr s281 c_go_unload s233
+tr s281 estop_lost s268
+tr s281 pre_done s320
+tr s282 c_arm_carry s213
+tr s282 c_go_unload s234
+tr s282 dropped_on_release s320
+tr s282 estop_lost s282
+tr s283 arm_fault s300
+tr s283 at_unload s316
+tr s283 c_stop s319
+tr s283 collision s319
+tr s283 estop_lost s313
+tr s283 grasp_miss s189
+tr s283 pre_done s321
+tr s284 at_unload s317
+tr s284 c_arm_carry s215
+tr s284 c_close s321
+tr s284 c_stop s320
+tr s284 collision s320
+tr s284 estop_lost s320
+tr s285 arm_fault s301
+tr s285 c_go_unload s237
+tr s285 estop_lost s272
+tr s285 opened s281
+tr s285 pre_done s322
+tr s286 c_arm_carry s218
+tr s286 c_go_unload s238
+tr s286 c_open s322
+tr s286 estop_lost s286
+tr s287 at_unload s318
+tr s287 c_arm_carry s221
+tr s287 c_stop s322
+tr s287 collision s322
+tr s287 estop_lost s322
+tr s287 opened s284
+tr s288 c_arm_approach s323
+tr s288 c_arm_carry s223
+tr s288 c_go_unload s321
+tr s288 estop_lost s288
+tr s288 grasp_miss s194
+tr s289 appr_done s166
+tr s289 arm_fault s207
+tr s289 c_close s323
+tr s289 c_go_unload s324
+tr s289 estop_lost s224
+tr s290 appr_done s163
+tr s290 arm_fault s204
+tr s290 at_unload s325
+tr s290 c_stop s326
+tr s290 collision s326
+tr s290 dropped_on_release s324
+tr s290 estop_lost s216
+tr s291 appr_done s167
+tr s291 arm_fault s208
+tr s291 c_go_unload s327
+tr s291 estop_lost s228
+tr s291 opened s289
+tr s292 appr_done s165
+tr s292 arm_fault s206
+tr s292 at_unload s328
+tr s292 c_open s327
+tr s292 c_stop s329
+tr s292 collision s329
+tr s292 estop_lost s220
+tr s293 appr_done s162
+tr s293 arm_fault s203
+tr s293 c_open s325
+tr s293 estop_lost s211
+tr s293 item_lost s328
+tr s294 appr_done s164
+tr s294 arm_fault s205
+tr s294 c_go_unload s244
+tr s294 c_open s326
+tr s294 estop_lost s177
+tr s294 item_lost s329
+tr s295 c_arm_carry s304
+tr s295 estop_lost s295
+tr s295 grasp_miss s197
+tr s296 c_arm_carry s311
+tr s296 c_go_unload s248
+tr s296 estop_lost s296
+tr s296 grasp_miss s200
+tr s297 c_arm_carry s258
+tr s297 c_close s330
+tr s297 estop_lost s297
+tr s298 c_arm_carry s263
+tr s298 estop_lost s298
+tr s298 opened s297
+tr s299 c_arm_carry s265
+tr s299 c_close s331
+tr s299 c_go_unload s253
+tr s299 estop_lost s299
+tr s300 at_unload s330
+tr s300 c_arm_carry s267
+tr s300 c_stop s331
+tr s300 collision s331
+tr s300 estop_lost s331
+tr s300 grasp_miss s206
+tr s301 c_arm_carry s270
+tr s301 c_go_unload s255
+tr s301 estop_lost s301
+tr s301 opened s299
+tr s302 arm_fault s250
+tr s302 dropped_on_release s332
+tr s302 estop_lost s259
+tr s302 place_done s333
+tr s303 c_arm_to_place s332
+tr s303 c_close s334
+tr s303 estop_lost s303
+tr s304 arm_fault s330
+tr s304 carry_done s334
+tr s304 estop_lost s335
+tr s304 grasp_miss s212
+tr s305 c_arm_carry s258
+tr s305 c_close s335
+tr s305 estop_lost s305
+tr s306 arm_fault s251
+tr s306 c_open s336
+tr s306 estop_lost s262
+tr s306 place_done s337
+tr s307 c_arm_carry s173
+tr s307 c_open s333
+tr s307 estop_lost s307
+tr s307 item_lost s337
+tr s308 c_arm_to_place s336
+tr s308 estop_lost s308
+tr s308 opened s303
+tr s309 c_arm_carry s263
+tr s309 estop_lost s309
+tr s309 opened s305
+tr s310 c_close s338
+tr s310 c_go_unload s266
+tr s310 estop_lost s310
+tr s311 arm_fault s331
+tr s311 c_go_unload s267
+tr s311 carry_done s338
+tr s311 estop_lost s313
+tr s311 grasp_miss s218
+tr s312 at_unload s334
+tr s312 c_stop s338
+tr s312 collision s338
+tr s312 estop_lost s338
+tr s312 grasp_miss s219
+tr s313 c_arm_carry s311
+tr s313 c_go_unload s315
+tr s313 estop_lost s313
+tr s313 grasp_miss s220
+tr s314 c_go_unload s271
+tr s314 estop_lost s314
+tr s314 opened s310
+tr s315 at_unload s335
+tr s315 c_arm_carry s267
+tr s315 c_stop s313
+tr s315 collision s313
+tr s315 estop_lost s313
+tr s315 grasp_miss s227
+tr s316 arm_fault s330
+tr s316 estop_lost s335
+tr s316 grasp_miss s230
+tr s316 pre_done s339
+tr s317 c_arm_carry s258
+tr s317 c_close s339
+tr s317 estop_lost s317
+tr s318 c_arm_carry s263
+tr s318 estop_lost s318
+tr s318 opened s317
+tr s319 arm_fault s331
+tr s319 c_go_unload s283
+tr s319 estop_lost s313
+tr s319 grasp_miss s235
+tr s319 pre_done s340
+tr s320 c_arm_carry s265
+tr s320 c_close s340
+tr s320 c_go_unload s284
+tr s320 estop_lost s320
+tr s321 at_unload s339
+tr s321 c_arm_carry s267
+tr s321 c_stop s340
+tr s321 collision s340
+tr s321 estop_lost s340
+tr s321 grasp_miss s238
+tr s322 c_arm_carry s270
+tr s322 c_go_unload s287
+tr s322 estop_lost s322
+tr s322 opened s320
+tr s323 appr_done s202
+tr s323 arm_fault s256
+tr s323 c_go_unload s341
+tr s323 estop_lost s274
+tr s323 grasp_miss s243
+tr s324 appr_done s199
+tr s324 arm_fault s253
+tr s324 at_unload s342
+tr s324 c_close s341
+tr s324 c_stop s343
+tr s324 collision s343
+tr s324 estop_lost s268
+tr s325 appr_done s196
+tr s325 arm_fault s250
+tr s325 dropped_on_release s342
+tr s325 estop_lost s259
+tr s326 appr_done s198
+tr s326 arm_fault s252
+tr s326 c_go_unload s290
+tr s326 dropped_on_release s343
+tr s326 estop_lost s216
+tr s327 appr_done s201
+tr s327 arm_fault s255
+tr s327 at_unload s344
+tr s327 c_stop s345
+tr s327 collision s345
+tr s327 estop_lost s272
+tr s327 opened s324
+tr s328 appr_done s197
+tr s328 arm_fault s251
+tr s328 c_open s344
+tr s328 estop_lost s262
+tr s329 appr_done s200
+tr s329 arm_fault s254
+tr s329 c_go_unload s292
+tr s329 c_open s345
+tr s329 estop_lost s220
+tr s330 c_arm_carry s304
+tr s330 estop_lost s330
+tr s330 grasp_miss s251
+tr s331 c_arm_carry s311
+tr s331 c_go_unload s300
+tr s331 estop_lost s331
+tr s331 grasp_miss s254
+tr s332 arm_fault s297
+tr s332 c_close s346
+tr s332 estop_lost s305
+tr s332 place_done s347
+tr s333 c_arm_carry s209
+tr s333 estop_lost s333
+tr s333 placed s348
+tr s333 placed_bad s349
+tr s334 c_arm_to_place s346
+tr s334 estop_lost s334
+tr s334 grasp_miss s261
+tr s335 c_arm_carry s304
+tr s335 estop_lost s335
+tr s335 grasp_miss s262
+tr s336 arm_fault s298
+tr s336 estop_lost s309
+tr s336 opened s332
+tr s336 place_done s350
+tr s337 c_arm_carry s212
+tr s337 c_open s350
+tr s337 estop_lost s337
+tr s338 c_go_unload s312
+tr s338 estop_lost s338
+tr s338 grasp_miss s269
+tr s339 c_arm_carry s304
+tr s339 estop_lost s339
+tr s339 grasp_miss s280
+tr s340 c_arm_carry s311
+tr s340 c_go_unload s321
+tr s340 estop_lost s340
+tr s340 grasp_miss s286
+tr s341 appr_done s248
+tr s341 arm_fault s300
+tr s341 at_unload s351
+tr s341 c_stop s352
+tr s341 collision s352
+tr s341 estop_lost s313
+tr s341 grasp_miss s292
+tr s342 appr_done s245
+tr s342 arm_fault s297
+tr s342 c_close s351
+tr s342 estop_lost s305
+tr s343 appr_done s247
+tr s343 arm_fault s299
+tr s343 c_close s352
+tr s343 c_go_unload s324
+tr s343 estop_lost s268
+tr s344 appr_done s246
+tr s344 arm_fault s298
+tr s344 estop_lost s309
+tr s344 opened s342
+tr s345 appr_done s249
+tr s345 arm_fault s301
+tr s345 c_go_unload s327
+tr s345 estop_lost s272
+tr s345 opened s343
+tr s346 arm_fault s330
+tr s346 estop_lost s335
+tr s346 grasp_miss s306
+tr s346 place_done s353
+tr s347 c_arm_carry s258
+tr s347 c_close s353
+tr s347 estop_lost s347
+tr s348 c_arm_carry s354
+tr s348 c_close s355
+tr s348 estop_lost s348
+tr s348 item_fell s347
+tr s349 c_arm_carry s356
+tr s349 c_close s357
+tr s349 estop_lost s349
+tr s349 item_fell s347
+tr s350 c_arm_carry s263
+tr s350 estop_lost s350
+tr s350 opened s347
+tr s351 appr_done s295
+tr s351 arm_fault s330
+tr s351 estop_lost s335
+tr s351 grasp_miss s328
+tr s352 appr_done s296
+tr s352 arm_fault s331
+tr s352 c_go_unload s341
+tr s352 estop_lost s313
+tr s352 grasp_miss s329
+tr s353 c_arm_carry s304
+tr s353 estop_lost s353
+tr s353 grasp_miss s337
+tr s354 arm_fault s358
+tr s354 c_close s359
+tr s354 carry_done s360
+tr s354 estop_lost s361
+tr s354 item_fell s258
+tr s355 c_arm_carry s359
+tr s355 estop_lost s355
+tr s355 grasp_miss s362
+tr s355 item_fell s353
+tr s356 arm_fault s363
+tr s356 c_close s364
+tr s356 carry_done s365
+tr s356 estop_lost s366
+tr s356 item_fell s258
+tr s357 c_arm_carry s364
+tr s357 estop_lost s357
+tr s357 grasp_miss s367
+tr s357 item_fell s353
+tr s357 regrasp_ok s307
+tr s358 c_arm_carry s354
+tr s358 c_close s368
+tr s358 estop_lost s358
+tr s358 item_fell s297
+tr s359 arm_fault s368
+tr s359 carry_done s369
+tr s359 estop_lost s370
+tr s359 grasp_miss s371
+tr s359 item_fell s304
+tr s360 c_arm_to_place s372
+tr s360 c_close s369
+tr s360 estop_lost s360
+tr s360 item_fell s303
+tr s360 mission_done s360
+tr s361 c_arm_carry s354
+tr s361 c_close s370
+tr s361 estop_lost s361
+tr s361 item_fell s305
+tr s362 c_arm_carry s371
+tr s362 c_open s373
+tr s362 estop_lost s362
+tr s362 item_fell s337
+tr s363 c_arm_carry s356
+tr s363 c_close s374
+tr s363 estop_lost s363
+tr s363 item_fell s297
+tr s364 arm_fault s374
+tr s364 carry_done s375
+tr s364 estop_lost s376
+tr s364 grasp_miss s377
+tr s364 item_fell s304
+tr s365 c_arm_to_place s378
+tr s365 c_close s375
+tr s365 estop_lost s365
+tr s365 item_fell s303
+tr s366 c_arm_carry s356
+tr s366 c_close s376
+tr s366 estop_lost s366
+tr s366 item_fell s305
+tr s367 c_arm_carry s377
+tr s367 c_open s379
+tr s367 estop_lost s367
+tr s367 item_fell s337
+tr s368 c_arm_carry s359
+tr s368 estop_lost s368
+tr s368 grasp_miss s380
+tr s368 item_fell s330
+tr s369 c_arm_to_place s381
+tr s369 estop_lost s369
+tr s369 grasp_miss s382
+tr s369 item_fell s334
+tr s370 c_arm_carry s359
+tr s370 estop_lost s370
+tr s370 grasp_miss s383
+tr s370 item_fell s335
+tr s371 arm_fault s380
+tr s371 c_open s384
+tr s371 carry_done s382
+tr s371 estop_lost s383
+tr s371 item_fell s212
+tr s372 arm_fault s358
+tr s372 c_close s381
+tr s372 estop_lost s361
+tr s372 item_fell s332
+tr s372 place_done s348
+tr s373 c_arm_carry s384
+tr s373 estop_lost s373
+tr s373 item_fell s350
+tr s373 opened s348
+tr s374 c_arm_carry s364
+tr s374 estop_lost s374
+tr s374 grasp_miss s385
+tr s374 item_fell s330
+tr s375 c_arm_to_place s386
+tr s375 estop_lost s375
+tr s375 grasp_miss s387
+tr s375 item_fell s334
+tr s376 c_arm_carry s364
+tr s376 estop_lost s376
+tr s376 grasp_miss s388
+tr s376 item_fell s335
+tr s377 arm_fault s385
+tr s377 c_open s389
+tr s377 carry_done s387
+tr s377 estop_lost s388
+tr s377 item_fell s212
+tr s378 arm_fault s363
+tr s378 c_close s386
+tr s378 estop_lost s366
+tr s378 item_fell s332
+tr s378 place_done s349
+tr s379 c_arm_carry s389
+tr s379 estop_lost s379
+tr s379 item_fell s350
+tr s379 opened s349
+tr s380 c_arm_carry s371
+tr s380 c_open s390
+tr s380 estop_lost s380
+tr s380 item_fell s251
+tr s381 arm_fault s368
+tr s381 estop_lost s370
+tr s381 grasp_miss s391
+tr s381 item_fell s346
+tr s381 place_done s355
+tr s382 c_arm_to_place s391
+tr s382 c_open s392
+tr s382 estop_lost s382
+tr s382 item_fell s261
+tr s383 c_arm_carry s371
+tr s383 c_open s393
+tr s383 estop_lost s383
+tr s383 item_fell s262
+tr s384 arm_fault s390
+tr s384 carry_done s392
+tr s384 estop_lost s393
+tr s384 item_fell s263
+tr s384 opened s354
+tr s385 c_arm_carry s377
+tr s385 c_open s394
+tr s385 estop_lost s385
+tr s385 item_fell s251
+tr s386 arm_fault s374
+tr s386 estop_lost s376
+tr s386 grasp_miss s395
+tr s386 item_fell s346
+tr s386 place_done s357
+tr s387 c_arm_to_place s395
+tr s387 c_open s396
+tr s387 estop_lost s387
+tr s387 item_fell s261
+tr s388 c_arm_carry s377
+tr s388 c_open s397
+tr s388 estop_lost s388
+tr s388 item_fell s262
+tr s389 arm_fault s394
+tr s389 carry_done s396
+tr s389 estop_lost s397
+tr s389 item_fell s263
+tr s389 opened s356
+tr s390 c_arm_carry s384
+tr s390 estop_lost s390
+tr s390 item_fell s298
+tr s390 opened s358
+tr s391 arm_fault s380
+tr s391 c_open s398
+tr s391 estop_lost s383
+tr s391 item_fell s306
+tr s391 place_done s362
+tr s392 c_arm_to_place s398
+tr s392 estop_lost s392
+tr s392 item_fell s308
+tr s392 opened s360
+tr s393 c_arm_carry s384
+tr s393 estop_lost s393
+tr s393 item_fell s309
+tr s393 opened s361
+tr s394 c_arm_carry s389
+tr s394 estop_lost s394
+tr s394 item_fell s298
+tr s394 opened s363
+tr s395 arm_fault s385
+tr s395 c_open s399
+tr s395 estop_lost s388
+tr s395 item_fell s306
+tr s395 place_done s367
+tr s396 c_arm_to_place s399
+tr s396 estop_lost s396
+tr s396 item_fell s308
+tr s396 opened s365
+tr s397 c_arm_carry s389
+tr s397 estop_lost s397
+tr s397 item_fell s309
+tr s397 opened s366
+tr s398 arm_fault s390
+tr s398 estop_lost s393
+tr s398 item_fell s336
+tr s398 opened s372
+tr s398 place_done s373
+tr s399 arm_fault s394
+tr s399 estop_lost s397
+tr s399 item_fell s336
+tr s399 opened s378
+tr s399 place_done s379
+end

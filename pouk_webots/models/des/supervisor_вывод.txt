@@ -1,0 +1,142 @@
+Раздел 4: синтез супервизора (этап 2б). Объект: версия 2 модели раздела 3, состояний 26368, переходов 215104
+Управляемых событий 11, неуправляемых 28
+
+== Спецификации ==
+E0: Пуск и исход; состояний 3; алфавит (9): c_arm_approach, c_arm_to_place, c_arm_to_pre, c_close, c_go_pick, c_go_unload, mission_done, mission_failed, start; требование: 2.1, R3
+E1: Право на движение; состояний 3; алфавит (16): appr_done, arm_fault, at_pick, at_unload, c_arm_approach, c_arm_carry, c_arm_to_place, c_arm_to_pre, c_go_pick, c_go_unload, c_stop, carry_done, collision, estop_lost, place_done, pre_done; требование: R6
+E2: Не выпускать изделие вне позы выгрузки; состояний 4; алфавит (9): c_arm_carry, c_open, dropped_on_release, grasp_ok, item_lost, place_done, placed, placed_bad, regrasp_ok; требование: R4
+E4: Разрешение на работу; состояний 2; алфавит (10): c_arm_approach, c_arm_carry, c_arm_to_place, c_arm_to_pre, c_close, c_go_pick, c_go_unload, c_open, estop_lost, estop_restored; требование: R7
+E5: Срок; состояний 2; алфавит (7): c_arm_approach, c_arm_to_place, c_arm_to_pre, c_close, c_go_pick, c_go_unload, deadline; требование: R3
+E6: Число попыток захвата; состояний 4; алфавит (2): c_arm_approach, grasp_ok; требование: 2.1 (MAX_GRASP = 3)
+E7: Причина неудачи; состояний 4; алфавит (7): collision, deadline, dropped_on_release, grasp_miss, item_fell, item_lost, mission_failed; требование: 2.1, R3
+E8: Порядок операций захвата; состояний 4; алфавит (10): appr_done, c_arm_approach, c_arm_carry, c_arm_to_pre, c_close, dropped_on_release, opened, place_done, placed, placed_bad; требование: 2.4 (контракты GraspItem, UnloadToTable)
+E9: Рука стоит при движении пальцев; состояний 2; алфавит (14): c_arm_approach, c_arm_carry, c_arm_to_place, c_arm_to_pre, c_close, c_open, dropped_on_release, grasp_miss, grasp_ok, item_lost, opened, placed, placed_bad, regrasp_ok; требование: 2.4 (UnloadToTable.cancel, R4)
+E10: После столкновения новых движений нет; состояний 2; алфавит (7): c_arm_approach, c_arm_to_place, c_arm_to_pre, c_close, c_go_pick, c_go_unload, collision; требование: R1 (последствия), 2.1
+E3: запрет события mission_done вне сочетания P=AT_UNLOAD, A=Q0, G=OPEN, I=ON_TABLE (запрет комбинации); требование R5
+
+== Неконфликтность: первая версия E2 (без dropped_on_release в алфавите), E0…E8 ==
+модульные супервизоры по отдельности: удалено состояний E0: 0, E1: 0, E2: 0, E4: 0, E5: 0, E6: 0, E7: 0, E8: 0, E3: 0
+совместная работа: достижимых состояний 52140, блокирующих 336
+монолитный супервизор для сравнения: 51628 состояний; удалено (управляемость, блокировка, недостижимость): (176, 336, 0)
+кратчайшая трасса в блокирующее состояние (24 событий): start c_go_pick at_pick c_arm_to_pre pre_done c_arm_approach appr_done c_close grasp_ok c_arm_carry carry_done c_go_unload at_unload c_arm_to_place place_done c_open c_arm_carry carry_done c_arm_to_place dropped_on_release place_done c_close c_arm_carry deadline
+попарная проверка E2 с остальными спецификациями (монолитный синтез пары: удалено по управляемости, блокировке, недостижимости):
+  E2 + E0: произведение 19792, супервизор 19632, удалено (32, 128, 0)
+  E2 + E5: произведение 32448, супервизор 31808, удалено (384, 256, 0)
+состав блокирующих состояний (P, A, G, I, E2): число
+  ('AT_UNLOAD', 'FAULT', 'CLOSING', 'DROPPED', 'E2=h1p0'): 48
+  ('AT_UNLOAD', 'Q0', 'CLOSING', 'DROPPED', 'E2=h1p0'): 48
+  ('AT_UNLOAD', 'STOPPED', 'CLOSING', 'DROPPED', 'E2=h1p0'): 48
+  ('AT_UNLOAD', 'FAULT', 'CLOSED_EMPTY', 'DROPPED', 'E2=h1p0'): 48
+  ('AT_UNLOAD', 'Q0', 'CLOSED_EMPTY', 'DROPPED', 'E2=h1p0'): 48
+  ('AT_UNLOAD', 'STOPPED', 'CLOSED_EMPTY', 'DROPPED', 'E2=h1p0'): 48
+
+== Модульный синтез (каждая спецификация отдельно; E2 исправлена, добавлены E9, E10) ==
+E0: произведение 19984 состояний; супервизор 19984 состояний, 157660 переходов; удалено по управляемости 0, по блокировке 0, как недостижимых 0; итераций 1
+E1: произведение 21888 состояний; супервизор 21888 состояний, 169216 переходов; удалено по управляемости 0, по блокировке 0, как недостижимых 0; итераций 1
+E2: произведение 24576 состояний; супервизор 24576 состояний, 198016 переходов; удалено по управляемости 0, по блокировке 0, как недостижимых 0; итераций 1
+E4: произведение 19840 состояний; супервизор 19840 состояний, 144128 переходов; удалено по управляемости 0, по блокировке 0, как недостижимых 0; итераций 1
+E5: произведение 32768 состояний; супервизор 32768 состояний, 251552 переходов; удалено по управляемости 0, по блокировке 0, как недостижимых 0; итераций 1
+E6: произведение 99584 состояний; супервизор 99584 состояний, 812128 переходов; удалено по управляемости 0, по блокировке 0, как недостижимых 0; итераций 1
+E7: произведение 49536 состояний; супервизор 49536 состояний, 405904 переходов; удалено по управляемости 0, по блокировке 0, как недостижимых 0; итераций 1
+E8: произведение 19648 состояний; супервизор 19648 состояний, 151872 переходов; удалено по управляемости 0, по блокировке 0, как недостижимых 0; итераций 1
+E9: произведение 26368 состояний; супервизор 26368 состояний, 207104 переходов; удалено по управляемости 0, по блокировке 0, как недостижимых 0; итераций 1
+E10: произведение 27712 состояний; супервизор 27712 состояний, 221936 переходов; удалено по управляемости 0, по блокировке 0, как недостижимых 0; итераций 1
+E3: произведение 26368 состояний; супервизор 26368 состояний, 214736 переходов; удалено по управляемости 0, по блокировке 0, как недостижимых 0; итераций 1
+
+== Монолитный синтез (E0…E10) ==
+произведение 43448 состояний, 255716 переходов
+супервизор 43448 состояний, 255716 переходов; удалено по управляемости 0, по блокировке 0, недостижимых 0; итераций 1
+маркированных в супервизоре: 1088 (из них DONE 80, FAIL 1008)
+
+== Неконфликтность итоговых модульных супервизоров ==
+достижимых состояний совместной работы: 43448; блокирующих: 0; переходов 255716; монолитный: 43448 состояний, 255716 переходов; множества состояний совпадают: да
+
+== Проверка разрешений (независимые предикаты по состоянию объекта) ==
+требование; управляемое событие; состояний без супервизора; состояний под супервизором
+  R3; c_arm_approach; 160; 0
+  R3; c_arm_to_place; 288; 0
+  R3; c_arm_to_pre; 320; 0
+  R3; c_close; 1328; 0
+  R3; c_go_pick; 128; 0
+  R3; c_go_unload; 2560; 0
+  R4; c_open; 2112; 0
+  R5; mission_done; 368; 0
+  R6; c_arm_carry; 2560; 0
+  R6; c_go_unload; 3840; 0
+  R7; c_arm_approach; 320; 0
+  R7; c_arm_carry; 6400; 0
+  R7; c_arm_to_place; 640; 0
+  R7; c_arm_to_pre; 640; 0
+  R7; c_close; 2752; 0
+  R7; c_go_pick; 256; 0
+  R7; c_go_unload; 5120; 0
+  R7; c_open; 3840; 0
+итого нарушений без супервизора 33632, под супервизором 0
+кратчайшие трассы объекта без супервизора до первого нарушения (последнее событие — запрещаемая команда):
+  R3; c_arm_approach; 7: c_go_pick at_pick c_arm_to_pre pre_done start deadline c_arm_approach
+  R3; c_arm_to_place; 7: c_go_pick at_pick c_go_unload at_unload start deadline c_arm_to_place
+  R3; c_arm_to_pre; 5: c_go_pick at_pick start deadline c_arm_to_pre
+  R3; c_close; 3: start deadline c_close
+  R3; c_go_pick; 3: start deadline c_go_pick
+  R3; c_go_unload; 5: c_go_pick at_pick start deadline c_go_unload
+  R4; c_open; 9: c_close c_go_pick at_pick c_arm_to_pre pre_done c_arm_approach appr_done grasp_ok c_open
+  R5; mission_done; 18: c_close c_go_pick at_pick c_arm_to_pre pre_done c_arm_approach appr_done grasp_ok c_arm_carry c_go_unload at_unload c_open carry_done c_arm_to_place place_done placed start mission_done
+  R6; c_arm_carry; 6: c_go_pick at_pick c_arm_to_pre arm_fault c_go_unload c_arm_carry
+  R6; c_go_unload; 4: c_go_pick at_pick c_arm_to_pre c_go_unload
+  R7; c_arm_approach; 6: c_go_pick at_pick c_arm_to_pre pre_done estop_lost c_arm_approach
+  R7; c_arm_carry; 5: c_go_pick at_pick c_arm_to_pre estop_lost c_arm_carry
+  R7; c_arm_to_place; 6: c_go_pick at_pick c_go_unload at_unload estop_lost c_arm_to_place
+  R7; c_arm_to_pre; 4: c_go_pick at_pick estop_lost c_arm_to_pre
+  R7; c_close; 2: estop_lost c_close
+  R7; c_go_pick; 2: estop_lost c_go_pick
+  R7; c_go_unload; 4: c_go_pick at_pick estop_lost c_go_unload
+  R7; c_open; 4: c_close estop_lost grasp_miss c_open
+
+== Реализуемость: требование R1 «столкновения нет» ==
+строгое R1 (collision не происходит никогда): произведение 41552 состояний; итерации: 1: управляемость 4296, блокировка 0, недостижимость 37192; итог: 64 состояний, маркированных 16, из них DONE 0; начальное состояние сохранено
+  цепочка: start -> M=RUN, C=OK, P=AT_START, A=Q0, G=OPEN, V=CAM_OK/US_CLEAR, I=ON_SHELF; состояние сохранено
+  цепочка: c_go_pick -> M=RUN, C=OK, P=MOVING_TO_PICK, A=Q0, G=OPEN, V=CAM_OK/US_CLEAR, I=ON_SHELF; состояние удалено (итерация 1, управляемость)
+  цепочка: us_blind -> M=RUN, C=OK, P=MOVING_TO_PICK, A=Q0, G=OPEN, V=CAM_OK/US_BLIND, I=ON_SHELF; состояние удалено (итерация 1, управляемость)
+  цепочка: событие collision отсутствует в произведении
+  управляемые события, остающиеся в супервизоре: mission_failed
+ослабленное R1 (при исправном ультразвуке): произведение 43448 состояний; итерации: ; итог: 43448 состояний, маркированных 1088, из них DONE 80; начальное состояние сохранено
+
+== Ограничительность монолитного супервизора ==
+управляемое событие; состояний, где объект разрешает, а супервизор запрещает; кем запрещено (число состояний)
+  c_arm_approach; 544; E0: 240; E4: 320; E5: 256; E6: 176
+  c_arm_carry; 21592; E1: 3352; E4: 13456; E9: 10680
+  c_arm_to_place; 2352; E0: 1072; E4: 1392; E5: 992; E9: 832
+  c_arm_to_pre; 3960; E0: 1648; E4: 2112; E5: 1664; E8: 2992; E9: 1680
+  c_close; 15128; E0: 5960; E10: 704; E4: 6040; E5: 6112; E8: 12752
+  c_go_pick; 112; E0: 56; E10: 16; E4: 64; E5: 72
+  c_go_unload; 17840; E0: 8524; E1: 2576; E10: 1880; E4: 9392; E5: 8684
+  c_open; 6256; E2: 1864; E4: 5096
+  c_stop; 0; —
+  mission_done; 800; E3: 800
+  mission_failed; 9920; E7: 9920
+переходов объекта в состояниях супервизора: 334220; разрешено супервизором: 255716; запрещено 78504 (23.5 %)
+кратчайшая успешная миссия под надзором: 20 событий
+  start c_go_pick at_pick c_arm_to_pre pre_done c_arm_approach appr_done c_close grasp_ok c_arm_carry carry_done c_go_unload at_unload c_arm_to_place place_done c_open placed c_arm_carry carry_done mission_done
+кратчайшая неуспешная миссия под надзором: 3 событий: start deadline mission_failed
+
+== Сценарии восстановления S1–S9 под надзором ==
+  S1: принимается под надзором
+  S2: принимается под надзором
+  S3: принимается под надзором
+  S4: принимается под надзором
+  S5: принимается под надзором
+  S6: принимается под надзором
+  S7: принимается под надзором
+  S8: принимается под надзором
+  S9: принимается под надзором
+  N1 (рука уходит при раскрытии пальцев): последнее событие c_arm_carry отклонено (шаг 17)
+  N2 (платформа едет при движении руки): последнее событие c_go_unload отклонено (шаг 5)
+  N3 (четвёртая попытка захвата): последнее событие c_arm_approach отклонено (шаг 30)
+  N4 (движение при потере разрешения): последнее событие c_go_pick отклонено (шаг 4)
+  N5 (mission_done без выгрузки): последнее событие mission_done отклонено (шаг 2)
+  N6 (mission_failed без причины): последнее событие mission_failed отклонено (шаг 2)
+  N7 (платформа едет после срока): последнее событие c_go_pick отклонено (шаг 3)
+  N8 (движение после столкновения): последнее событие c_go_pick отклонено (шаг 5)
+
+== Экспорт ==
+supervisor.json: 43448 состояний, 255716 переходов, 2.31 МБ
