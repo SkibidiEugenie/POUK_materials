@@ -1,42 +1,88 @@
+from init_controller import step
+from mobile_funct import Mobile
+from mobile_strategy import Strategy
 import math
-import networkx as nx
-from mobile_funct import init_wheels, step, to_point
+from transitions import Machine 
 
-G = nx.Graph()
-nodes = {
-    "A": (-2.895, -1.937), "B1": (-0.395, 0.563), "B2": (-0.395, 1.563), "B3": (-0.395, 2.563),
-    "C1": (-0.395+0.5, 0.563), "C2": (-0.395+0.5, 1.563), "C3": (-0.395+0.5, 2.563),
-    "D1": (-0.395+1, 0.563), "D2": (-0.395+1, 1.563), "D3": (-0.395+1, 2.563),
-    "E1": (-0.395+1.5, 0.563), "E2": (-0.395+1.5, 1.563), "E3": (-0.395+1.5, 2.563),
-    "F": (-0.395+2.5, 0.563)
-}
+class MobileAutomat():
+    def __init__(self):
+        self.mob = Mobile()
+        self.strategy = Strategy()
 
-for n, p in nodes.items():
-    G.add_node(n, pos=p)
+        self.states = ['base', 'move_to_printer', 'printer', 'move_to_ware', 'ware', 'move_to_base', 'stop']
 
-for u, v in [("A","B1"), ("B1","B2"), ("B2","B3"), ("B1","C1"), ("C1","D1"), ("D1","E1"), ("B2","C2"), ("C2","D2"), ("D2","E2"), ("B3","C3"), ("C3","D3"), ("D3","E3"), ("E1","E2"), ("E2","E3"), ("E1","F")]:
-    G.add_edge(u, v, weight=math.dist(nodes[u], nodes[v]))
+        self.transitions = [
+            {'trigger': 'moving_to_tasks', 'source': 'base', 'dest': 'move_to_printer',
+             'after': 'move_to_target'},
+            {'trigger': 'stop_moving', 'source': 'move_to_printer', 'dest': 'printer'},
 
-def plan(start, goal):
-    path = nx.astar_path(G, start, goal,
-        heuristic=lambda a, b: math.dist(nodes[a], nodes[b]),
-        weight="weight")
-    return [nodes[n] for n in path]
+            {'trigger': 'moving_to_tasks', 'source': 'printer', 'dest': 'move_to_ware',
+             'after': 'move_to_target'},
+            {'trigger': 'stop_moving', 'source': 'move_to_ware', 'dest': 'ware'},
 
-def nearest_node(x, y):
-    return min(nodes, key=lambda n: math.dist(nodes[n], (x, y)))
+            {'trigger': 'start_moving', 'source': 'ware', 'dest': 'move_to_base',
+             'after': 'move_to_base'},
+            {'trigger': 'stop_moving', 'source': 'move_to_base', 'dest': 'base'},
 
-def main():
-    if not init_wheels():
-        return
-    step()
-    
-    route = plan("A", "C3")
-    
-    for i in range(len(route)):
-        to_point(route[i][0], route[i][1])
+            {'trigger': 'interupted', 'source': 'move_to_printer', 'dest': 'move_to_base',
+             'after': 'move_to_base'},
+            {'trigger': 'interupted', 'source': 'move_to_ware', 'dest': 'move_to_base',
+             'after': 'move_to_base'},
+            {'trigger': 'interupted', 'source': 'move_to_base', 'dest': 'stop',
+             'after': 'stop_robot'},
+        ]
 
-    while True:
-        step()
+        # логирование переходов: в каждый переход добавляем after-колбэк,
+        # печатающий [имя автомата] из какого состояния в какое
+        for t in self.transitions:
+            log = self._make_transition_log(t['source'], t['dest'])
+            t['after'] = [log, t['after']] if t.get('after') else log
 
-main()
+        self.machine = Machine(self, states=self.states, transitions=self.transitions,
+                        initial='base', ignore_invalid_triggers=True)
+
+    # ---------- логирование переходов ----------
+    def _make_transition_log(self, source, dest):
+        def log_transition(*args, **kwargs):
+            print(f"[{type(self).__name__}] переход: {source} -> {dest}")
+        return log_transition
+        
+    def move_to_target(self, x, y):
+        self.target = (x, y)
+        x_mob, y_mob = self.mob.location()
+        self.route = self.strategy.plan(
+            self.strategy.nearest_node(x_mob, y_mob),
+            self.strategy.nearest_node(x, y))
+        self.done = self.move_path(self.route)
+
+    def move_to_base(self, *args, **kwargs):
+        x_mob, y_mob = self.mob.location()
+        self.route = self.strategy.plan(
+            self.strategy.nearest_node(x_mob, y_mob), "A")
+        self.done = self.move_path(self.route)
+
+    def stop_robot(self, *args, **kwargs):
+        self.mob.stop()
+
+    # ---------- движение ----------
+    def move_path(self, route):
+        for point in route:
+            self.mob.to_point(point[0], point[1])
+        return True
+
+    # ---------- внешний интерфейс ----------
+    def moving_to_base(self):
+        self.start_moving()            # ware -> move_to_base (before: move_to_base)
+        self._finish_move()
+
+    def go_to(self, x, y):
+        self.moving_to_tasks(x, y)     # -> move_to_* (before: move_to_target)
+        self._finish_move()
+
+    def _finish_move(self):
+        self.stop_moving()             # before: drive_route, затем -> printer/ware/base
+        if not self.done:
+            self.interupted()          # -> move_to_base или stop
+
+    def get_state(self):
+        return self.state

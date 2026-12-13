@@ -9,10 +9,34 @@ EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/project
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/Marble.proto"
 
 WorldInfo {
+  contactProperties [
+    ContactProperties {
+      material1 "ExteriorWheelMat"
+      coulombFriction [
+        0, 2, 0
+      ]
+      frictionRotation 0.785398 0
+      bounce 0
+      forceDependentSlip [
+        10, 0
+      ]
+    }
+    ContactProperties {
+      material1 "InteriorWheelMat"
+      coulombFriction [
+        0, 2, 0
+      ]
+      frictionRotation -0.785398 0
+      bounce 0
+      forceDependentSlip [
+        10, 0
+      ]
+    }
+  ]
 }
 Viewpoint {
-  orientation -0.14382087380432673 -0.15333570847352165 0.9776521450726139 5.600737016919686
-  position -1.4019065563911086 2.346249851706237 0.4556463387907192
+  orientation -0.25789833330854567 -0.11600668176505631 0.9591824119856115 3.7871181248756574
+  position 2.571941042312243 2.828182687940345 1.7407408061537184
 }
 TexturedBackground {
 }
@@ -60,20 +84,23 @@ Solid {
   ]
   name "3d_printer_2"
 }
-Solid {
-  translation 0.1800768089461639 1.3333486548640279 0.4388621459957005
-  rotation -0.9956183888674898 0.09135955646221891 0.019936278286850278 0.021117771153374397
+DEF detail_1 Solid {
+  translation 0.18037283448115957 1.3208592143224804 0.47264078709852114
+  rotation -0.9159141919242026 0.40137412388816535 -7.553040877591102e-05 0.0060940822891734645
   children [
-    Connector {
+    DEF ITEM_CONN Connector {
+      translation 0 0.2 0
       rotation 1 0 0 -1.5707953071795862
       type "passive"
+      distanceTolerance 0.5
       axisTolerance 0.8
       rotationTolerance 0.8
+      numberOfRotations 2
     }
     Transform {
-      translation -0.05 0.365 -0.015
+      translation -0.2 1.46 -0.05
       rotation 0 0 1 3.14159
-      scale 0.00025 0.00025 0.00025
+      scale 0.001 0.001 0.0008
       children [
         Shape {
           appearance Marble {
@@ -90,13 +117,12 @@ Solid {
   name "vase"
   contactMaterial "pot_mat"
   boundingObject Cylinder {
-    height 0.03
-    radius 0.02
+    height 0.1
+    radius 0.07
   }
   physics Physics {
+    mass 1
   }
-  linearVelocity 4.255492652713424e-05 0.00010133100358473347 0.0057823446088287635
-  angularVelocity -0.00029106453234248493 0.00014462719270772937 -9.732678600505247e-09
 }
 Solid {
   translation 0.49 1 0
@@ -164,8 +190,8 @@ Solid {
   name "3d_printer_1"
 }
 Solid {
-  translation 0.16951380882554978 1.2988558848037064 0.42009161293764624
-  rotation -0.8734290220996938 0.4869504970303052 0.00097815945092739 0.0007745870616119034
+  translation 0.16994223719433713 1.2998532307492936 0.41795281496866826
+  rotation -0.9044205307804274 0.42664210618682363 -0.00012934960795764252 0.004659804422647385
   children [
     Transform {
       translation 0.00999966 -0.13 -0.06
@@ -190,8 +216,6 @@ Solid {
   }
   physics Physics {
   }
-  linearVelocity 3.5262435750422286e-05 8.789368196821193e-05 -0.00670628489586226
-  angularVelocity -0.0002366238623372361 0.0001398578698017983 -2.6768105116573534e-08
 }
 Solid {
   translation 0 2 0
@@ -235,8 +259,8 @@ Solid {
   name "shelves_1"
 }
 Solid {
-  translation -0.0007919555847106796 0.9981154468256999 0.0005598089018843677
-  rotation -0.9295889355089357 0.36859666232090343 -0.0009547278427129349 0.0006712964239903973
+  translation -0.0007765353792983098 0.998151385103205 -0.0001110378789637434
+  rotation -0.921188484626603 0.38911660800816844 -0.00020288804815443663 0.0031677310396791805
   children [
     Transform {
       scale 0.01 0.015 0.006
@@ -264,8 +288,6 @@ Solid {
   }
   physics Physics {
   }
-  linearVelocity 1.7293241810629736e-05 4.3358640588544375e-05 -0.006587649405784427
-  angularVelocity -0.0002022309492732256 8.065629789583777e-05 -1.543902159205052e-10
 }
 Solid {
   translation 0 2 0
@@ -304,8 +326,8 @@ Solid {
   name "start_zone"
 }
 Robot {
-  translation -2.8958206649714984 -1.9370189342030535 0.09887518194936687
-  rotation -0.019417334243387544 0.984457277825237 0.17454751578812264 0.004304497231516795
+  translation -2.895876263250683 -1.9372788578858051 0.09887465225138464
+  rotation 0.5344578180831934 0.8284194660613077 0.16755903121124247 0.004474980645709986
   children [
     Group {
       children [
@@ -434,7 +456,6 @@ Robot {
         }
         HingeJoint {
           jointParameters HingeJointParameters {
-            position -4.7387536055154555e-06
             axis 0 0 1
             anchor 0 0 0.077
           }
@@ -444,7 +465,7 @@ Robot {
               maxVelocity 1.5708
               minPosition -2.9496
               maxPosition 2.9496
-              maxTorque 9.5
+              maxTorque 50
             }
             PositionSensor {
               name "arm1sensor"
@@ -452,7 +473,6 @@ Robot {
           ]
           endPoint Solid {
             translation 0 0 0.077
-            rotation 0 0 -1 4.738756691927617e-06
             children [
               Group {
                 children [
@@ -518,7 +538,6 @@ Robot {
               }
               HingeJoint {
                 jointParameters HingeJointParameters {
-                  position -7.504247153299763e-09
                   axis 0 -1 0
                   anchor 0.033 0 0.07
                 }
@@ -528,7 +547,7 @@ Robot {
                     maxVelocity 1.5708
                     minPosition -1.13446
                     maxPosition 1.5708
-                    maxTorque 9.5
+                    maxTorque 50
                   }
                   PositionSensor {
                     name "arm2sensor"
@@ -589,7 +608,6 @@ Robot {
                     }
                     HingeJoint {
                       jointParameters HingeJointParameters {
-                        position 4.660472233771255e-09
                         axis 0 -1 0
                         anchor 0 0 0.155
                       }
@@ -599,7 +617,7 @@ Robot {
                           maxVelocity 1.5708
                           minPosition -2.63545
                           maxPosition 2.54818
-                          maxTorque 6
+                          maxTorque 50
                         }
                         PositionSensor {
                           name "arm3sensor"
@@ -687,7 +705,6 @@ Robot {
                           }
                           HingeJoint {
                             jointParameters HingeJointParameters {
-                              position -5.4810811000280305e-09
                               axis 0 -1 0
                               anchor 0 0 0.135
                             }
@@ -697,7 +714,7 @@ Robot {
                                 maxVelocity 1.5708
                                 minPosition -1.78024
                                 maxPosition 1.78024
-                                maxTorque 2
+                                maxTorque 50
                               }
                               PositionSensor {
                                 name "arm4sensor"
@@ -758,7 +775,6 @@ Robot {
                                 }
                                 HingeJoint {
                                   jointParameters HingeJointParameters {
-                                    position 2.4085872972347412e-09
                                     axis 0 0 1
                                     anchor 0 0 0.081
                                   }
@@ -768,7 +784,7 @@ Robot {
                                       maxVelocity 1.5708
                                       minPosition -2.92343
                                       maxPosition 2.92343
-                                      maxTorque 1
+                                      maxTorque 50
                                     }
                                     PositionSensor {
                                       name "arm5sensor"
@@ -777,11 +793,13 @@ Robot {
                                   endPoint Solid {
                                     translation 0 0 0.081
                                     children [
-                                      Connector {
+                                      DEF GRIP_CONN Connector {
                                         type "active"
-                                        distanceTolerance 0.05
+                                        autoLock TRUE
+                                        distanceTolerance 0.5
                                         axisTolerance 0.8
                                         rotationTolerance 0.8
+                                        numberOfRotations 2
                                       }
                                       Shape {
                                         appearance PBRAppearance {
@@ -803,7 +821,6 @@ Robot {
                                       }
                                       SliderJoint {
                                         jointParameters JointParameters {
-                                          position 5.0691375327692195e-11
                                           axis 0 1 0
                                         }
                                         device [
@@ -817,7 +834,7 @@ Robot {
                                           }
                                         ]
                                         endPoint Solid {
-                                          translation 0 5.0691375327692195e-11 0.09
+                                          translation 0 0 0.09
                                           rotation 1 0 0 4.71239
                                           children [
                                             Shape {
@@ -871,13 +888,10 @@ Robot {
                                               0 0 8.29319e-07
                                             ]
                                           }
-                                          linearVelocity -1.639400619060281e-06 -5.264214597156432e-07 -1.510213082470913e-06
-                                          angularVelocity -4.413740544335149e-07 -4.980987491056079e-06 -2.3690578945295362e-05
                                         }
                                       }
                                       SliderJoint {
                                         jointParameters JointParameters {
-                                          position -5.0932374768163104e-11
                                           axis 0 -1 0
                                         }
                                         device [
@@ -891,7 +905,7 @@ Robot {
                                           }
                                         ]
                                         endPoint Solid {
-                                          translation 0 5.0932374768163104e-11 0.09
+                                          translation 0 0 0.09
                                           rotation 0 -0.7071067811865476 0.7071067811865476 3.14159
                                           children [
                                             Shape {
@@ -916,8 +930,6 @@ Robot {
                                           name "finger::right"
                                           boundingObject USE FINGER_BO
                                           physics USE FINGER_PH
-                                          linearVelocity -2.1132098526473535e-06 -5.267804335383305e-07 -1.5013114121960054e-06
-                                          angularVelocity -4.4133786250622313e-07 -4.980987098968472e-06 -2.369057852684828e-05
                                         }
                                       }
                                     ]
@@ -940,8 +952,6 @@ Robot {
                                         0 0 0
                                       ]
                                     }
-                                    linearVelocity -1.552720126118184e-06 -5.487700767262863e-07 -1.503507982047297e-06
-                                    angularVelocity -4.413555841494638e-07 -4.980989204990251e-06 -2.3690578780098157e-05
                                   }
                                 }
                               ]
@@ -978,8 +988,6 @@ Robot {
                                   0 0 -0.00015098
                                 ]
                               }
-                              linearVelocity -1.0552032655414503e-06 -5.829766291745479e-07 -1.4680475998961055e-06
-                              angularVelocity -4.4139987958079313e-07 -4.981022685115933e-06 -2.3702638077474366e-05
                             }
                           }
                         ]
@@ -1002,8 +1010,6 @@ Robot {
                             0 0 -5.99276e-20
                           ]
                         }
-                        linearVelocity -4.496831821043334e-08 -6.157740462080986e-07 -1.3365640615853476e-06
-                        angularVelocity -4.4137421093666763e-07 -4.98110256715363e-06 -2.3702653411626168e-05
                       }
                     }
                   ]
@@ -1026,8 +1032,6 @@ Robot {
                       0 0 1.56701e-20
                     ]
                   }
-                  linearVelocity -8.289023991156043e-07 -6.659587312094562e-07 -1.0588188543310896e-06
-                  angularVelocity -4.4110616424586605e-07 -1.7937673695037171e-06 -2.3702936197148445e-05
                 }
               }
             ]
@@ -1052,8 +1056,6 @@ Robot {
                 -0.000533052 -0.00082008 -0.00062712
               ]
             }
-            linearVelocity 2.55188217119933e-07 -2.7340368786462077e-07 -6.794727842515351e-07
-            angularVelocity -4.4386794046399476e-07 8.259747619388459e-08 -2.3703146099680924e-05
           }
         }
       ]
@@ -1081,7 +1083,6 @@ Robot {
     }
     DEF WHEEL1 HingeJoint {
       jointParameters HingeJointParameters {
-        position 8.068834293375308e-09
         axis 0 1 0
         anchor 0.228 -0.158 -0.055
       }
@@ -1089,6 +1090,7 @@ Robot {
         RotationalMotor {
           name "wheel1"
           maxVelocity 14.81
+          maxTorque 50
         }
         PositionSensor {
           name "wheel1sensor"
@@ -1276,13 +1278,10 @@ Robot {
           density -1
           mass 0.4
         }
-        linearVelocity 4.223632866141204e-09 1.727823329664416e-08 1.0884983829129083e-06
-        angularVelocity -3.4171875576174224e-07 8.253966594585173e-08 2.896363349353147e-09
       }
     }
     DEF WHEEL2 HingeJoint {
       jointParameters HingeJointParameters {
-        position -1.9732194862559687e-09
         axis 0 1 0
         anchor 0.228 0.158 -0.055
       }
@@ -1290,6 +1289,7 @@ Robot {
         RotationalMotor {
           name "wheel2"
           maxVelocity 14.81
+          maxTorque 50
         }
         PositionSensor {
           name "wheel2sensor"
@@ -1477,13 +1477,10 @@ Robot {
           density -1
           mass 0.4
         }
-        linearVelocity 3.6972152637541375e-09 1.7268238425804848e-08 9.865658496011627e-07
-        angularVelocity -3.4171882568346024e-07 8.251999626734362e-08 2.896365080489863e-09
       }
     }
     DEF WHEEL3 HingeJoint {
       jointParameters HingeJointParameters {
-        position 1.7527815517413454e-09
         axis 0 1 0
         anchor -0.228 -0.158 -0.055
       }
@@ -1491,6 +1488,7 @@ Robot {
         RotationalMotor {
           name "wheel3"
           maxVelocity 14.81
+          maxTorque 50
         }
         PositionSensor {
           name "wheel3sensor"
@@ -1678,13 +1676,10 @@ Robot {
           density -1
           mass 0.4
         }
-        linearVelocity 3.0731587490864127e-09 1.7236390274005512e-08 8.250369007355861e-07
-        angularVelocity -3.416603047464669e-07 4.8010505527809096e-08 2.899194278565546e-09
       }
     }
     DEF WHEEL4 HingeJoint {
       jointParameters HingeJointParameters {
-        position 1.1437109979843932e-09
         axis 0 1 0
         anchor -0.228 0.158 -0.055
       }
@@ -1692,6 +1687,7 @@ Robot {
         RotationalMotor {
           name "wheel4"
           maxVelocity 14.81
+          maxTorque 50
         }
         PositionSensor {
           name "wheel4sensor"
@@ -1879,8 +1875,6 @@ Robot {
           density -1
           mass 0.4
         }
-        linearVelocity 2.548144282494794e-09 1.7226397153717652e-08 7.231043696975931e-07
-        angularVelocity -3.416603522608649e-07 4.803165741689809e-08 2.899192569733647e-09
       }
     }
     DEF PLATE Solid {

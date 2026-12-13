@@ -21,15 +21,14 @@ class Manipulator():
             j = robot.getDevice(f"arm{i + 1}")
             k = robot.getDevice(f"arm{i+1}sensor")
             if j is None:
-                print(f"ОШИБКА: Не найден сустав arm{i + 1}")
                 return False
             if k is None:
-                print(f"ОШИБКА: Не найден энкодер сустав arm{i + 1}")
                 return False
             j.setVelocity(0.5)
             self.joints.append(j)
             k.enable(timestep)
             self.sensors.append(k)
+            step()
 
     def matmul(self, A, B):
         return [[sum(A[i][k] * B[k][j] for k in range(4)) for j in range(4)]
